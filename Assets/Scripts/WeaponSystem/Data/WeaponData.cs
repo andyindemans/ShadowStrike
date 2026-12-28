@@ -7,6 +7,12 @@ public enum FiringMode
     Projectile,
 }
 
+public enum ReloadMode
+{
+    Magazine,
+    PerRound,
+}
+
 [CreateAssetMenu(fileName = "WeaponData", menuName = "ShadowStrike/Weapons/Weapon Data")]
 public class WeaponData : ScriptableObject
 {
@@ -28,6 +34,12 @@ public class WeaponData : ScriptableObject
     //Magazine #===================#
     public int magSize = 12;
     public float reloadDuration = 1.5f;
+    public ReloadMode reloadMode = ReloadMode.Magazine;
+    public float reloadStartDuration = 0.5f;    // PerRound: hand leaves the hold
+    public float reloadRoundDuration = 0.55f;   // PerRound: one round
+    public float reloadEndDuration = 0.45f;     // PerRound: back to the hold
+
+    public float ReloadOpeningDuration => reloadMode == ReloadMode.PerRound ? reloadStartDuration : reloadDuration;
 
     //Handling #===================#
     public float equipDuration = 0.4f;

@@ -45,8 +45,9 @@ Each weapon is authored once as a self-contained prefab (`Weapon_Pistol`, `Weapo
 2. Create a prefab whose root has the `Weapon` component (`data` assigned), with a `Muzzle` child wired to `Weapon.muzzle` and the model as a child.
 3. Set the root's **local position/rotation to the hold pose** — the prefab is instantiated under `WeaponHolder` with its local transform kept.
 4. Tune per-weapon defaults on the prefab's `Weapon` (`attachments`, `currentAmmo`; leave `magCount` at 0 to start with a full mag).
-5. For part animations, add an `Animator` then a `WeaponViewModel` to the root, and give the `Animator` an Animator Override Controller of `WeaponParts.controller` with the weapon's five clips (see "Weapon part animations").
-6. Reference the prefab from `PlayerInventory.startingLoadout` or pass it to `PickUp`.
+5. For part animations, add an `Animator` then a `WeaponViewModel` to the root, and give the `Animator` an Animator Override Controller of `WeaponParts.controller` with the weapon's clips (see "Weapon part animations").
+6. For arms, add `RightHandTarget` and `LeftHandTarget` children to the root (wrist poses: +z toward the knuckles, +y back of the hand) and nest `Assets/WeaponAssets/Arms/Arms.prefab` under the root (see "First-person arms").
+7. Reference the prefab from `PlayerInventory.startingLoadout` or pass it to `PickUp`.
 
 [WeaponController](Assets/Scripts/WeaponSystem/Runtime/WeaponController.cs) is the input bridge. It also drives camera FOV lerp and applies `aimMoveSpeedMultiplier` to `Movement.maxSpeed` (caching/restoring base speed) on aim in/out.
 
@@ -62,11 +63,20 @@ The viewmodel rig has a chain of intermediate transforms, and **each transform h
 | `MotionRig` local pose   | [WeaponMotion](Assets/Scripts/WeaponSystem/Runtime/WeaponMotion.cs) (procedural walk bob, idle breathing, look-delay sway)  |
 | `WeaponHolder` local pose| [WeaponRecoil](Assets/Scripts/WeaponSystem/Runtime/WeaponRecoil.cs) (visual gun kick offsets)                          |
 | `Camera.fieldOfView`     | [WeaponController](Assets/Scripts/WeaponSystem/Runtime/WeaponController.cs) (ADS FOV lerp)                              |
-| Weapon part transforms (slide, bolt, trigger, magazine) inside a weapon prefab | That prefab's `Animator` (clips driven through `WeaponViewModel`)                |
+| Weapon part transforms (slide, bolt, trigger, magazine) and hand targets (`RightHandTarget`, `LeftHandTarget`, `Shell`) inside a weapon prefab | That prefab's `Animator` (clips driven through `WeaponViewModel`)                |
+| Arm bones (`*Arm`, `*Forearm`, `*Hand`) under a weapon prefab's `Arms` | [FirstPersonArms](Assets/Scripts/WeaponSystem/Runtime/FirstPersonArms.cs) (two-bone IK onto the hand targets, in `LateUpdate`) |
 
 The hierarchy is `PlayerCam → AimRig → SprintRig → SlideRig → MotionRig → WeaponHolder → viewmodel` so the effects compose. When adding a new pose driver, insert a new rig transform with its own owner rather than sharing.
 
-[WeaponViewModel](Assets/Scripts/WeaponSystem/Runtime/WeaponViewModel.cs) is the animation/FX bridge — it subscribes to `Weapon` events and fires animator triggers/bools. Animator parameter names are constants on that class (`ParamFire`, `ParamReload`, etc.); reuse them rather than re-stringifying. On enable it also pushes `FireRate`, `ReloadSpeed` (`1 / reloadDuration`) and the current `Empty` state, because a holstered weapon's `Animator` resets.
+[WeaponViewModel](Assets/Scripts/WeaponSystem/Runtime/WeaponViewModel.cs) is the animation/FX bridge — it subscribes to `Weapon` events and fires animator triggers/bools. Animator parameter names are constants on that class (`ParamFire`, `ParamReload`, etc.); reuse them rather than re-stringifying. On enable it also pushes `FireRate`, `PerRoundReload` and the current `Empty` state, because a holstered weapon's `Animator` resets. `ReloadSpeed` is set at the start of each reload phase to `1 / that phase's duration`.
+
+#### Reload modes
+`WeaponData.reloadMode` picks how [Weapon](Assets/Scripts/WeaponSystem/Runtime/Weapon.cs) reloads:
+- `Magazine` — one timer of `reloadDuration`, then the magazine is filled (`OnReloadStart` → `OnReloadFinish`).
+- `PerRound` (tube magazines) — `reloadStartDuration`, then one round per `reloadRoundDuration` (`OnReloadRound` when a round starts going in, `OnAmmoChanged` when it is in), then `reloadEndDuration` (`OnReloadEnding` → `OnReloadFinish`). It stops early when the magazine is full, the reserve is empty, or `TryFire` was called during the reload (fire input interrupts after the current round).
+
+#### First-person arms
+[Arms.prefab](Assets/WeaponAssets/Arms/Arms.prefab) is a blockout arm rig (primitive meshes, no colliders) nested in every weapon prefab, so arms holster with the weapon and no scene wiring is needed. [FirstPersonArms](Assets/Scripts/WeaponSystem/Runtime/FirstPersonArms.cs) anchors the shoulders in the parent `Camera`'s space and solves each arm onto the weapon's `RightHandTarget` / `LeftHandTarget` (found by name under the `Weapon` root), so clips only key where a hand is — never the arm bones. The shoulder slides when a target is out of reach, so a wrist always lands on its target. To replace the blockout, swap the mesh children under the bones; bone lengths are read from the `*Forearm` / `*Hand` local z offsets.
 
 #### Weapon part animations
 One shared state machine, [WeaponParts.controller](Assets/WeaponAssets/Animation/WeaponParts.controller), animates the moving parts of every weapon. Each weapon supplies its own clips through an Animator Override Controller (`Pistol_Parts`, `Shotgun_Parts` under `<Category>/Animation/`) assigned on the prefab's `Animator` — do not duplicate the state machine per weapon.
@@ -79,8 +89,12 @@ One shared state machine, [WeaponParts.controller](Assets/WeaponAssets/Animation
 | `Empty`       | after `FireLast`, or equipped empty  | slide/bolt held back                               |
 | `Reload`      | `Reload` and not `Empty`             | magazine out/in, slide stays forward               |
 | `ReloadEmpty` | `Reload` and `Empty`                 | magazine out/in, then slide/bolt release           |
+| `ReloadRound` | `ReloadRound` (re-enters itself)     | `PerRound` only: left hand brings one round to the port |
+| `ReloadEnd`   | `ReloadEnd`                          | `PerRound` only: left hand returns to the hold     |
 
-- **Clips are exactly 1 second long.** Fire states play at speed `FireRate` (one clip = one shot interval) and reload states at `ReloadSpeed` (one clip = `WeaponData.reloadDuration`), so key times are fractions of those durations.
+- **Clips are exactly 1 second long.** Fire states play at speed `FireRate` (one clip = one shot interval) and reload states at `ReloadSpeed` (one clip = the duration of that reload phase), so key times are fractions of those durations.
+- For `PerRound` weapons `Reload` / `ReloadEmpty` are only the opening (hand leaves the hold; `ReloadEmpty` also releases the bolt). `Reload → Idle` is gated on `PerRoundReload == false`, so the opening holds its last frame until the first `ReloadRound` trigger. Opening, round and end clips must share the same hand pose where they meet — transitions have no blend.
+- Reload clips key `LeftHandTarget` (and `LeftHandTarget/Shell` active state); states that do not key a hand target fall back to the prefab hold pose through Write Defaults.
 - `ReloadEmpty` leaves on `Empty == false` (the ammo event), not on clip end, so finish the release before the last frame.
 - Weapon prefab `Animator`s need **Write Default Values On Disable** on. Holstering deactivates the weapon; without it a locked-back slide becomes the Animator's new rest pose on re-equip.
 

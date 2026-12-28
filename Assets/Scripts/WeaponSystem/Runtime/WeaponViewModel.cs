@@ -14,6 +14,9 @@ public class WeaponViewModel : MonoBehaviour
     public const string ParamEmpty    = "Empty";
     public const string ParamFireRate = "FireRate";
     public const string ParamReloadSpeed = "ReloadSpeed";
+    public const string ParamReloadRound = "ReloadRound";
+    public const string ParamReloadEnd   = "ReloadEnd";
+    public const string ParamPerRoundReload = "PerRoundReload";
 
     //Refs #=======================#
     public Weapon weapon;
@@ -42,6 +45,8 @@ public class WeaponViewModel : MonoBehaviour
 
         weapon.OnFired         += HandleFired;
         weapon.OnReloadStart   += HandleReloadStart;
+        weapon.OnReloadRound   += HandleReloadRound;
+        weapon.OnReloadEnding  += HandleReloadEnding;
         weapon.OnReloadFinish  += HandleReloadFinish;
         weapon.OnEquip         += HandleEquip;
         weapon.OnHolster       += HandleHolster;
@@ -58,7 +63,8 @@ public class WeaponViewModel : MonoBehaviour
                 animator.runtimeAnimatorController = weapon.data.animatorOverride;
             }
             animator.SetFloat(ParamFireRate, weapon.data.fireRate);
-            animator.SetFloat(ParamReloadSpeed, 1f / Mathf.Max(0.01f, weapon.data.reloadDuration));
+            animator.SetBool(ParamPerRoundReload, weapon.data.reloadMode == ReloadMode.PerRound);
+            SetReloadSpeed(weapon.data.ReloadOpeningDuration);
             animator.SetBool(ParamEmpty, weapon.magCount <= 0);
         }
     }
@@ -68,6 +74,8 @@ public class WeaponViewModel : MonoBehaviour
         if (weapon == null) return;
         weapon.OnFired        -= HandleFired;
         weapon.OnReloadStart  -= HandleReloadStart;
+        weapon.OnReloadRound  -= HandleReloadRound;
+        weapon.OnReloadEnding -= HandleReloadEnding;
         weapon.OnReloadFinish -= HandleReloadFinish;
         weapon.OnEquip        -= HandleEquip;
         weapon.OnHolster      -= HandleHolster;
@@ -82,7 +90,28 @@ public class WeaponViewModel : MonoBehaviour
         if (CanAnimate) animator.SetTrigger(ParamFire);
         if (muzzleFlash != null) muzzleFlash.Play();
     }
-    private void HandleReloadStart()  { if (CanAnimate) animator.SetTrigger(ParamReload); }
+    private void HandleReloadStart()
+    {
+        if (!CanAnimate) return;
+        SetReloadSpeed(weapon.data.ReloadOpeningDuration);
+        animator.SetTrigger(ParamReload);
+    }
+    private void HandleReloadRound()
+    {
+        if (!CanAnimate) return;
+        SetReloadSpeed(weapon.data.reloadRoundDuration);
+        animator.SetTrigger(ParamReloadRound);
+    }
+    private void HandleReloadEnding()
+    {
+        if (!CanAnimate) return;
+        SetReloadSpeed(weapon.data.reloadEndDuration);
+        animator.SetTrigger(ParamReloadEnd);
+    }
+    private void SetReloadSpeed(float phaseDuration)
+    {
+        animator.SetFloat(ParamReloadSpeed, 1f / Mathf.Max(0.01f, phaseDuration));
+    }
     private void HandleReloadFinish() { /* hook for later — finalize anim, swap magazine model, etc. */ }
     private void HandleEquip()        { if (CanAnimate) animator.SetTrigger(ParamEquip); }
     private void HandleHolster()      { if (CanAnimate) animator.SetTrigger(ParamHolster); }

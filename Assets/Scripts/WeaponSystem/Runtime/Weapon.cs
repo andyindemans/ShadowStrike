@@ -18,6 +18,8 @@ public class Weapon : MonoBehaviour
     //Events (animation + UI hooks) #==========#
     public event Action OnFired;
     public event Action OnReloadStart;
+    public event Action OnReloadRound;                // per-round reload: a round starts going in
+    public event Action OnReloadEnding;               // per-round reload: last round is in, returning to the hold
     public event Action OnReloadFinish;
     public event Action OnEquip;
     public event Action OnHolster;
@@ -33,6 +35,7 @@ public class Weapon : MonoBehaviour
     private float nextFireTime;
     private AmmoReserve reserve;
     private bool initialized;
+    private bool reloadStopRequested;
 
     public WeaponStats EffectiveStats => effectiveStats;
     public bool IsReloading { get; private set; }
@@ -68,7 +71,7 @@ public class Weapon : MonoBehaviour
         }
         if (IsReloading)
         {
-            CancelInvoke(nameof(FinishReload));
+            CancelInvoke();
             IsReloading = false;
         }
         OnHolster?.Invoke();
@@ -94,7 +97,11 @@ public class Weapon : MonoBehaviour
     public bool TryFire(Vector3 origin, Vector3 direction)
     {
         if (data == null || currentAmmo == null) return false;
-        if (IsReloading) return false;
+        if (IsReloading)
+        {
+            reloadStopRequested = true;
+            return false;
+        }
         if (Time.time < nextFireTime) return false;
         if (magCount <= 0) return false;
 
@@ -124,9 +131,39 @@ public class Weapon : MonoBehaviour
         if (reserve == null || reserve.GetCount(currentAmmo) <= 0) return false;
 
         IsReloading = true;
+        reloadStopRequested = false;
         OnReloadStart?.Invoke();
-        Invoke(nameof(FinishReload), data.reloadDuration);
+        if (data.reloadMode == ReloadMode.PerRound) Invoke(nameof(BeginReloadRound), data.reloadStartDuration);
+        else Invoke(nameof(FinishReload), data.reloadDuration);
         return true;
+    }
+
+    private void BeginReloadRound()
+    {
+        OnReloadRound?.Invoke();
+        Invoke(nameof(CompleteReloadRound), data.reloadRoundDuration);
+    }
+
+    private void CompleteReloadRound()
+    {
+        magCount += reserve.TryConsume(currentAmmo, 1);
+        RaiseAmmoChanged();
+
+        bool canLoadMore = magCount < data.magSize && reserve.GetCount(currentAmmo) > 0;
+        if (canLoadMore && !reloadStopRequested)
+        {
+            BeginReloadRound();
+            return;
+        }
+
+        OnReloadEnding?.Invoke();
+        Invoke(nameof(FinishPerRoundReload), data.reloadEndDuration);
+    }
+
+    private void FinishPerRoundReload()
+    {
+        IsReloading = false;
+        OnReloadFinish?.Invoke();
     }
 
     private void FinishReload()
