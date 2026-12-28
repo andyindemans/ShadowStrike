@@ -51,7 +51,14 @@ public class Movement : MonoBehaviour
     //Jumping
     public bool jumping;
     private bool readyToJump = true;
-    public float jumpForce = 450f;
+    public float jumpForce = 450f; //Wall-jump push off the wall (forward/side)
+    public float jumpHeight = 1.65f;
+    public float wallJumpHeight = 1f;
+
+    public float gravity = 20f;
+    public float fallGravityMultiplier = 1.5f;
+    public float maxFallSpeed = 25f;
+    private bool gravityEnabled = true;
 
     //Sliding
     public float slideForce = 400f;
@@ -66,6 +73,7 @@ public class Movement : MonoBehaviour
     public LayerMask whatIsWall;
     public float wallrunForce = 3500;
     public float maxWallSpeed = 7;
+    public float wallrunVerticalDamping = 15f; //How fast vertical speed levels out on the wall (1/s)
     bool isWallRight, isWallLeft;
     public bool isWallRunning;
     private bool wallrunButtonHeld = false;
@@ -83,10 +91,8 @@ public class Movement : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
 
-        // Frictionless player collider with Minimum combine so contact friction
-        // is min(0, wall) = 0 regardless of what the wall has — lets the player
-        // glide along any surface instead of getting dragged to a stop by default
-        // Unity friction on colliders without a physics material.
+        rb.useGravity = false;
+
         var col = GetComponent<Collider>();
         if (col != null)
         {
@@ -142,6 +148,7 @@ public class Movement : MonoBehaviour
     {
         if (!isWallRunning) Move();
         if ((isWallRight || isWallLeft) && wallrunButtonHeld) Wallrun();
+        ApplyGravity();
 
         isRunning = rb.linearVelocity.magnitude > 0.5f;
         isCrouched = grounded && crouching;
@@ -189,11 +196,24 @@ public class Movement : MonoBehaviour
     }
 
 
+    //Gravity #===================================#
+    private void ApplyGravity()
+    {
+        if (!gravityEnabled || rb.isKinematic) return;
+
+        //Heavier gravity on the way down removes the floaty hang at the apex.
+        float gravityScale = !grounded && rb.linearVelocity.y < 0f ? fallGravityMultiplier : 1f;
+        rb.AddForce(Vector3.down * (gravity * gravityScale), ForceMode.Acceleration);
+
+        //Cap fall speed so per-step travel stays under the capsule radius (Discrete collision).
+        if (rb.linearVelocity.y < -maxFallSpeed)
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x, -maxFallSpeed, rb.linearVelocity.z);
+    }
+
+
     //Movement Functions #========================#
     public void Move()
     {
-        rb.AddForce(Vector3.down * Time.fixedDeltaTime * 10);
-
         Vector2 inputVector = movementSystem.Movement.Walk.ReadValue<Vector2>();
 
         Vector2 mag = FindVelRelativeToLook();
@@ -271,10 +291,8 @@ public class Movement : MonoBehaviour
 
         if (grounded && readyToJump && !isWallRunning && !crouching)
         {
-            Vector3 jump = new Vector3(0, jumpForce * 0.65f, 0);
-
-            //Add jump forces
-            rb.AddForce(jump * Time.fixedDeltaTime, ForceMode.Impulse);
+            float jumpVelocity = Mathf.Sqrt(2f * gravity * jumpHeight);
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x, jumpVelocity, rb.linearVelocity.z);
 
             readyToJump = false;
 
@@ -364,14 +382,18 @@ public class Movement : MonoBehaviour
     //Wallrunning component #========================================#
     private void Wallrun()
     {
-        if (!grounded)
+        if (!grounded && !rb.isKinematic)
         {
-            rb.useGravity = false;
+            gravityEnabled = false;
             isWallRunning = true;
 
-            if (rb.linearVelocity.magnitude <= maxWallSpeed)
+            Vector3 wallVel = rb.linearVelocity;
+            wallVel.y *= Mathf.Exp(-wallrunVerticalDamping * Time.fixedDeltaTime);
+            rb.linearVelocity = wallVel;
+
+            if (new Vector2(rb.linearVelocity.x, rb.linearVelocity.z).magnitude <= maxWallSpeed)
             {
-                //Negate upward motion, but keep forward momentum
+                //Keep forward momentum along the wall
                 Vector3 momentum = new Vector3(orientation.forward.x, 0, orientation.forward.z);
                 rb.AddForce(momentum * wallrunForce * Time.fixedDeltaTime);
 
@@ -385,7 +407,7 @@ public class Movement : MonoBehaviour
     private void StopWallRun()
     {
         isWallRunning = false;
-        rb.useGravity = true;
+        gravityEnabled = true;
     }
     private void CheckForWall()
     {
@@ -404,19 +426,19 @@ public class Movement : MonoBehaviour
             StopWallRun(); // restores gravity immediately
 
             readyToJump = false;
-            Vector3 jump = new Vector3(0, jumpForce * 0.5f, 0);
+            float wallJumpVelocity = Mathf.Sqrt(2f * gravity * wallJumpHeight);
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, wallJumpVelocity), rb.linearVelocity.z);
 
             //Leap forwards when jumping off a wall
-            rb.AddForce(orientation.forward * (jumpForce * 0.7f) * Time.fixedDeltaTime, ForceMode.Impulse);
-            rb.AddForce(jump * Time.fixedDeltaTime, ForceMode.Impulse);
+            rb.AddForce(orientation.forward * (jumpForce * 0.8f) * Time.fixedDeltaTime, ForceMode.Impulse);
 
             if (isWallLeft)
             {
-                rb.AddForce(orientation.right * (jumpForce * 0.3f) * Time.fixedDeltaTime, ForceMode.Impulse);
+                rb.AddForce(orientation.right * (jumpForce * 0.4f) * Time.fixedDeltaTime, ForceMode.Impulse);
             }
             else
             {
-                rb.AddForce(-orientation.right * (jumpForce * 0.3f) * Time.fixedDeltaTime, ForceMode.Impulse);
+                rb.AddForce(-orientation.right * (jumpForce * 0.4f) * Time.fixedDeltaTime, ForceMode.Impulse);
             }
 
             lastWallJumpTime = Time.time;
