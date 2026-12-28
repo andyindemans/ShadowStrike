@@ -8,6 +8,8 @@ using UnityEngine.UI;
 // square box per allowed slot in a row above or below the weapon, each joined by a guide line
 // to that slot's AttachPoint_<Slot> child of the weapon root. Clicking a box opens a grid of
 // square option tiles. Every box and tile reserves a preview square for the attachment model.
+// Rows and grids are placed by available screen space: they stack, wrap and clamp so nothing
+// is drawn outside the screen margin.
 // Placeholder visuals, built entirely in code — no scene or prefab wiring.
 public class WeaponAttachmentMenu : MonoBehaviour
 {
@@ -33,6 +35,7 @@ public class WeaponAttachmentMenu : MonoBehaviour
     public float boxGap = 36f;
     public float rowOffset = 210f;          // weapon centre to row centre
     public float layoutSlack = 12f;         // weapon drift the boxes ignore, so sway only moves the line ends
+    public float screenMargin = 16f;
     public float lineThickness = 2f;
     public int optionsPerRow = 4;
     public int fontSize = 14;
@@ -46,6 +49,8 @@ public class WeaponAttachmentMenu : MonoBehaviour
     private SlotArea expandedArea;
     private Vector2 layoutCentre;
     private bool snapLayout;
+    private int rowsAbove;
+    private int rowsBelow;
 
     private sealed class Tile
     {
@@ -65,9 +70,11 @@ public class WeaponAttachmentMenu : MonoBehaviour
     private sealed class SlotArea
     {
         public AttachmentSlot slot;
-        public bool topRow;
+        public bool prefersAbove;
+        public int side;
         public Transform anchor;
         public Vector2 anchorPoint;
+        public Vector2 boxPosition;
         public Tile box;
         public RectTransform line;
         public RectTransform dot;
@@ -117,8 +124,13 @@ public class WeaponAttachmentMenu : MonoBehaviour
 
         if (!ProjectAnchors(viewCamera, out Vector2 anchorCentre)) return;
         FollowLayoutCentre(anchorCentre);
-        PlaceRow(true);
-        PlaceRow(false);
+
+        Rect bounds = SafeBounds();
+        rowsAbove = 0;
+        rowsBelow = 0;
+        PlaceGroup(true, bounds);
+        PlaceGroup(false, bounds);
+        if (expandedArea != null) PlaceOptionGrid(expandedArea, bounds);
     }
 
     //Layout #=====================#
@@ -157,42 +169,123 @@ public class WeaponAttachmentMenu : MonoBehaviour
         if (distance > layoutSlack) layoutCentre += offset * (1f - layoutSlack / distance);
     }
 
-    private void PlaceRow(bool topRow)
+    private Rect SafeBounds()
+    {
+        Rect rect = canvasRect.rect;
+        return new Rect(rect.xMin + screenMargin, rect.yMin + screenMargin, rect.width - 2f * screenMargin, rect.height - 2f * screenMargin);
+    }
+
+    private void PlaceGroup(bool prefersAbove, Rect bounds)
     {
         int count = 0;
         for (int i = 0; i < areas.Count; i++)
         {
-            if (areas[i].anchor != null && areas[i].topRow == topRow) count++;
+            if (areas[i].anchor != null && areas[i].prefersAbove == prefersAbove) count++;
         }
         if (count == 0) return;
 
-        Rect bounds = canvasRect.rect;
+        float half = boxSize * 0.5f;
+        int boxesPerRow = Mathf.Max(1, Mathf.FloorToInt((bounds.width + boxGap) / (boxSize + boxGap)));
+        int preferredSide = prefersAbove ? 1 : -1;
+
+        for (int first = 0; first < count; first += boxesPerRow)
+        {
+            int side = ChooseSide(preferredSide, bounds);
+            int level = side > 0 ? rowsAbove++ : rowsBelow++;
+            float y = Mathf.Clamp(RowY(side, level), bounds.yMin + half, bounds.yMax - half);
+            PlaceRow(prefersAbove, first, Mathf.Min(boxesPerRow, count - first), side, y, bounds);
+        }
+    }
+
+    private int ChooseSide(int preferredSide, Rect bounds)
+    {
+        if (NextRowFits(preferredSide, bounds)) return preferredSide;
+        if (NextRowFits(-preferredSide, bounds)) return -preferredSide;
+        return preferredSide;
+    }
+
+    private bool NextRowFits(int side, Rect bounds)
+    {
+        float y = RowY(side, side > 0 ? rowsAbove : rowsBelow);
+        float half = boxSize * 0.5f;
+        return y - half >= bounds.yMin && y + half <= bounds.yMax;
+    }
+
+    private float RowY(int side, int level)
+    {
+        return layoutCentre.y + side * (rowOffset + level * (boxSize + boxGap));
+    }
+
+    private void PlaceRow(bool prefersAbove, int first, int boxesInRow, int side, float y, Rect bounds)
+    {
         float half = boxSize * 0.5f;
         float step = boxSize + boxGap;
-        float rowWidth = count * step - boxGap;
+        float rowWidth = boxesInRow * step - boxGap;
+        float x = ClampCentre(layoutCentre.x, rowWidth * 0.5f, bounds) - rowWidth * 0.5f + half;
 
-        float rowCentre = ClampCentre(layoutCentre.x, rowWidth * 0.5f, bounds);
-        float y = Mathf.Clamp(layoutCentre.y + (topRow ? rowOffset : -rowOffset), bounds.yMin + half, bounds.yMax - half);
-        float x = rowCentre - rowWidth * 0.5f + half;
-
+        int indexInGroup = 0;
         for (int i = 0; i < areas.Count; i++)
         {
             SlotArea area = areas[i];
-            if (area.anchor == null || area.topRow != topRow) continue;
+            if (area.anchor == null || area.prefersAbove != prefersAbove) continue;
 
-            var boxPosition = new Vector2(x, y);
-            area.box.root.anchoredPosition = boxPosition;
+            int index = indexInGroup++;
+            if (index < first || index >= first + boxesInRow) continue;
 
-            Vector2 edgeFacingWeapon = boxPosition + new Vector2(0f, topRow ? -half : half);
+            area.side = side;
+            area.boxPosition = new Vector2(x, y);
+            area.box.root.anchoredPosition = area.boxPosition;
+
+            Vector2 edgeFacingWeapon = area.boxPosition + new Vector2(0f, -side * half);
             StretchLine(area.line, edgeFacingWeapon, area.anchorPoint);
             area.dot.anchoredPosition = area.anchorPoint;
 
-            float gridShift = ClampCentre(x, area.optionGrid.sizeDelta.x * 0.5f, bounds) - x;
-            float gridOffset = half + OptionGap;
-            area.optionGrid.anchoredPosition = new Vector2(gridShift, topRow ? gridOffset : -gridOffset);
-
             x += step;
         }
+    }
+
+    private void PlaceOptionGrid(SlotArea area, Rect bounds)
+    {
+        int count = area.options.Count;
+        float step = boxSize + OptionGap;
+
+        int columnsThatFit = Mathf.Max(1, Mathf.FloorToInt((bounds.width + OptionGap) / step));
+        int columns = Mathf.Min(count, Mathf.Min(Mathf.Max(1, optionsPerRow), columnsThatFit));
+        int rows = (count + columns - 1) / columns;
+        if (rows * step - OptionGap > bounds.height)
+        {
+            columns = Mathf.Min(count, columnsThatFit);
+            rows = (count + columns - 1) / columns;
+        }
+        var gridSize = new Vector2(columns * step - OptionGap, rows * step - OptionGap);
+
+        float boxCentreToFarEdge = boxSize * 0.5f + OptionGap + gridSize.y;
+        int direction = area.side;
+        if (!GridFits(area, direction * boxCentreToFarEdge, bounds) && GridFits(area, -direction * boxCentreToFarEdge, bounds))
+        {
+            direction = -direction;
+        }
+
+        float halfHeight = gridSize.y * 0.5f;
+        var gridCentre = new Vector2(
+            ClampCentre(area.boxPosition.x, gridSize.x * 0.5f, bounds),
+            Mathf.Clamp(area.boxPosition.y + direction * (boxCentreToFarEdge - halfHeight), bounds.yMin + halfHeight, bounds.yMax - halfHeight));
+
+        area.optionGrid.sizeDelta = gridSize;
+        area.optionGrid.anchoredPosition = gridCentre - area.boxPosition;
+
+        for (int i = 0; i < count; i++)
+        {
+            float x = -gridSize.x * 0.5f + boxSize * 0.5f + (i % columns) * step;
+            float fromEdgeNearBox = boxSize * 0.5f + (i / columns) * step;
+            area.options[i].tile.root.anchoredPosition = new Vector2(x, direction * (fromEdgeNearBox - halfHeight));
+        }
+    }
+
+    private static bool GridFits(SlotArea area, float offsetToFarEdge, Rect bounds)
+    {
+        float farEdge = area.boxPosition.y + offsetToFarEdge;
+        return farEdge >= bounds.yMin && farEdge <= bounds.yMax;
     }
 
     private static float ClampCentre(float centre, float halfWidth, Rect bounds)
@@ -334,9 +427,9 @@ public class WeaponAttachmentMenu : MonoBehaviour
         new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
     }
 
-    private SlotArea BuildArea(AttachmentSlot slot, bool topRow)
+    private SlotArea BuildArea(AttachmentSlot slot, bool prefersAbove)
     {
-        var area = new SlotArea { slot = slot, topRow = topRow };
+        var area = new SlotArea { slot = slot, prefersAbove = prefersAbove };
 
         area.line = CreateImage(slot + "Line", canvasRect, new Vector2(0f, lineThickness), LineColor).rectTransform;
         area.dot = CreateImage(slot + "Dot", canvasRect, new Vector2(AnchorDotSize, AnchorDotSize), LineColor).rectTransform;
@@ -346,7 +439,6 @@ public class WeaponAttachmentMenu : MonoBehaviour
         area.box.button.onClick.AddListener(() => ToggleArea(area));
 
         area.optionGrid = CreateRect("Options", area.box.root, Vector2.zero);
-        area.optionGrid.pivot = new Vector2(0.5f, topRow ? 0f : 1f);
 
         area.box.root.gameObject.SetActive(false);
         area.line.gameObject.SetActive(false);
@@ -370,8 +462,6 @@ public class WeaponAttachmentMenu : MonoBehaviour
         {
             if (available[i] != null && available[i].slot == area.slot) AddOption(area, available[i]);
         }
-
-        LayoutOptions(area);
     }
 
     private void AddOption(SlotArea area, AttachmentData attachment)
@@ -380,27 +470,6 @@ public class WeaponAttachmentMenu : MonoBehaviour
         tile.caption.text = DisplayName(attachment);
         tile.button.onClick.AddListener(() => Select(area, attachment));
         area.options.Add(new Option { attachment = attachment, tile = tile });
-    }
-
-    private void LayoutOptions(SlotArea area)
-    {
-        int count = area.options.Count;
-        int columns = Mathf.Min(count, Mathf.Max(1, optionsPerRow));
-        int rows = (count + columns - 1) / columns;
-        float step = boxSize + OptionGap;
-        var gridSize = new Vector2(columns * step - OptionGap, rows * step - OptionGap);
-        area.optionGrid.sizeDelta = gridSize;
-
-        float edgeNearBox = area.topRow ? 0f : 1f;
-        for (int i = 0; i < count; i++)
-        {
-            RectTransform rect = area.options[i].tile.root;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, edgeNearBox);
-
-            float x = -gridSize.x * 0.5f + boxSize * 0.5f + (i % columns) * step;
-            float fromEdge = boxSize * 0.5f + (i / columns) * step;
-            rect.anchoredPosition = new Vector2(x, area.topRow ? fromEdge : -fromEdge);
-        }
     }
 
     private Tile BuildTile(string objectName, Transform parent)
