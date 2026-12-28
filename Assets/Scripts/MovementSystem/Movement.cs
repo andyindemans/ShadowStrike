@@ -145,7 +145,7 @@ public class Movement : MonoBehaviour
 
         isRunning = rb.linearVelocity.magnitude > 0.5f;
         isCrouched = grounded && crouching;
-        if (isSliding) isSliding = rb.linearVelocity.magnitude > slideExitSpeed;
+        if (isSliding) isSliding = rb.linearVelocity.magnitude > Mathf.Max(slideExitSpeed, crouchMaxSpeed);
 
         AnimatePlayerScale();
     }
