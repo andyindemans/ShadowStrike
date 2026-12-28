@@ -483,7 +483,7 @@ Transform:
   m_GameObject: {fileID: 274067110}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.66, y: 5, z: 0}
+  m_LocalPosition: {x: -13.67, y: 5, z: 0}
   m_LocalScale: {x: 5, y: 10, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -595,7 +595,7 @@ Transform:
   m_GameObject: {fileID: 284628341}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -31.01, y: 5, z: 4.68}
+  m_LocalPosition: {x: -36.06, y: 5, z: 4.68}
   m_LocalScale: {x: 5, y: 10, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1073,7 +1073,7 @@ Transform:
   m_GameObject: {fileID: 569104641}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.5, z: 0}
+  m_LocalPosition: {x: -4.59, y: 2.5, z: 0}
   m_LocalScale: {x: 0.1, y: 5, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1188,38 +1188,6 @@ Transform:
   m_Children:
   - {fileID: 1489362511}
   m_Father: {fileID: 1808466018}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1489362510
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1489362511}
-  m_Layer: 0
-  m_Name: SlideRig
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1489362511
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1489362510}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1912876731}
-  m_Father: {fileID: 595553786}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &724184400
 GameObject:
@@ -1536,7 +1504,7 @@ Transform:
   m_GameObject: {fileID: 892131926}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 4.95, z: 1.05}
+  m_LocalPosition: {x: -4.5899982, y: 4.95, z: 1.05}
   m_LocalScale: {x: 0.1, y: 0.1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1648,7 +1616,7 @@ Transform:
   m_GameObject: {fileID: 1032276000}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -19.46, y: 5, z: 0}
+  m_LocalPosition: {x: -28.42, y: 5, z: 0}
   m_LocalScale: {x: 5, y: 10, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2136,6 +2104,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1420310435}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1489362510
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1489362511}
+  m_Layer: 0
+  m_Name: SlideRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1489362511
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1489362510}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1912876731}
+  m_Father: {fileID: 595553786}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1503708196
 GameObject:
   m_ObjectHideFlags: 0
@@ -2388,7 +2388,7 @@ Transform:
   m_GameObject: {fileID: 1798069515}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.31, y: 5, z: 4.96}
+  m_LocalPosition: {x: -21.24, y: 5, z: 4.96}
   m_LocalScale: {x: 5, y: 10, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2734,6 +2734,11 @@ MonoBehaviour:
   isSliding: 0
   jumping: 0
   jumpForce: 450
+  jumpHeight: 1.65
+  wallJumpHeight: 1
+  gravity: 20
+  fallGravityMultiplier: 1.5
+  maxFallSpeed: 25
   slideForce: 200
   slideCounterMovement: 0.08
   whatIsWall:
@@ -2741,6 +2746,7 @@ MonoBehaviour:
     m_Bits: 64
   wallrunForce: 3500
   maxWallSpeed: 7
+  wallrunVerticalDamping: 15
   isWallRunning: 0
   maxWallRunCameraTilt: 15
   lastWallJumpTime: -999
@@ -3170,7 +3176,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b289ab597d5f481dbd565143eac01db5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponSlidePose
   inventory: {fileID: 1923601495}
   movement: {fileID: 1923601491}
@@ -3346,7 +3352,7 @@ Transform:
   m_GameObject: {fileID: 2103294001}
   serializedVersion: 2
   m_LocalRotation: {x: -0.38268343, y: 0, z: 0, w: 0.92387956}
-  m_LocalPosition: {x: 0, y: 4.611, z: 0.381}
+  m_LocalPosition: {x: -4.5899982, y: 4.611, z: 0.381}
   m_LocalScale: {x: 0.1, y: 0.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
