@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Pistol_Parts
+  m_Controller: {fileID: 9100000, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 4575936207125473848, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c92a5cb9630f40d42949e1d316b01478, type: 2}
+  - m_OriginalClip: {fileID: -4561115673392803456, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 6d0f88f09d956c34f81f79c5b536fbdb, type: 2}
+  - m_OriginalClip: {fileID: -1560053456725094395, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: a319aa16e58e2b74da7c31b8cf69aac1, type: 2}
+  - m_OriginalClip: {fileID: 8447885776634841349, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 31b16df4db56c4c4898e125153b18e5d, type: 2}
+  - m_OriginalClip: {fileID: 2366593664185588247, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: d9622b3582037484b996f621db998e11, type: 2}
