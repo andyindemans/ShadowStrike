@@ -91,3 +91,5 @@ MonoBehaviour:
   viewModelPrefab: {fileID: 0}
   animatorOverride: {fileID: 0}
   allowedAttachmentSlots: -1
+  availableAttachments:
+  - {fileID: 11400000, guid: 5b287b0bf05d2a243a569d11e9a30de3, type: 2}

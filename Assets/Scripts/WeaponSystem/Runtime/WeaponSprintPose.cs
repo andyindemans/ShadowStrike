@@ -46,7 +46,7 @@ public class WeaponSprintPose : MonoBehaviour
         bool allowSprintFire = controller != null && controller.firingWhileSprintingAllowed;
         bool sprinting = movement != null && movement.isSprinting;
         bool aiming = active != null && active.IsAiming;
-        bool shouldPose = active != null && sprinting && !allowSprintFire && !aiming;
+        bool shouldPose = active != null && sprinting && !allowSprintFire && !aiming && !active.IsCustomizing;
 
         Vector3 targetPos = restPos;
         Quaternion targetRot = restRot;

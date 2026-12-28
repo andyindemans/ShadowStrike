@@ -81,4 +81,6 @@ MonoBehaviour:
     lookSwayDampingRatio: 0.85
   viewModelPrefab: {fileID: 0}
   animatorOverride: {fileID: 0}
-  allowedAttachmentSlots: 3
+  allowedAttachmentSlots: 15
+  availableAttachments:
+  - {fileID: 11400000, guid: 6306c96470e01a54b92976d161d33bac, type: 2}

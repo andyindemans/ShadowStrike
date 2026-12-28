@@ -50,6 +50,7 @@ public class WeaponData : ScriptableObject
     public bool oneHanded;
     public SprintPoseProfile sprintPoseProfile;
     public SlidePoseProfile slidePoseProfile = SlidePoseProfile.Default;
+    public CustomizePoseProfile customizePoseProfile = CustomizePoseProfile.Default;
 
     //Ammo #=======================#
     public List<AmmoType> acceptedAmmo = new List<AmmoType>();
@@ -64,4 +65,5 @@ public class WeaponData : ScriptableObject
 
     //Customization #==============#
     public AttachmentSlot allowedAttachmentSlots = AttachmentSlot.Barrel | AttachmentSlot.Muzzle | AttachmentSlot.Scope;
+    public List<AttachmentData> availableAttachments = new List<AttachmentData>();
 }

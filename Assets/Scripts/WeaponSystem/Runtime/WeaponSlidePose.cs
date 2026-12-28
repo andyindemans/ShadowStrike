@@ -43,7 +43,7 @@ public class WeaponSlidePose : MonoBehaviour
 
         bool sliding = movement != null && movement.isSliding && movement.crouching;
         bool aiming = active != null && active.IsAiming;
-        bool shouldPose = active != null && sliding && !aiming;
+        bool shouldPose = active != null && sliding && !aiming && !active.IsCustomizing;
 
         Vector3 targetPos = restPos;
         Quaternion targetRot = restRot;

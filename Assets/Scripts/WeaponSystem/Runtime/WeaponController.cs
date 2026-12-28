@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,10 +13,16 @@ public class WeaponController : MonoBehaviour
     public bool firingWhileSprintingAllowed = false;
     public float aimFOVLerpSpeed = 12f;
 
+    //Events #=====================#
+    public event Action<Weapon> OnCustomizeOpened;
+    public event Action OnCustomizeClosed;
+
     //Runtime
     private MovementSystem weaponInput;
     private bool firingHeld;
     private bool aimHeld;
+    private bool customizeOpen;
+    private Weapon customizingWeapon;
 
     //Aim FOV / move-speed restore
     private float baseFOV = 60f;
@@ -39,6 +46,7 @@ public class WeaponController : MonoBehaviour
         weaponInput.Weapon.Aim.canceled        += OnAimCanceled;
         weaponInput.Weapon.SwitchWeapon.performed += OnSwitchWeapon;
         weaponInput.Weapon.Inspect.performed   += OnInspect;
+        weaponInput.Weapon.Customize.performed += OnCustomize;
 
         if (inventory != null) inventory.OnWeaponChanged += HandleWeaponChanged;
     }
@@ -60,6 +68,7 @@ public class WeaponController : MonoBehaviour
     private void OnDisable()
     {
         if (weaponInput != null) weaponInput.Weapon.Disable();
+        CloseCustomize();
         ApplyAimOut();
     }
 
@@ -108,6 +117,12 @@ public class WeaponController : MonoBehaviour
         if (w != null) w.TriggerInspect();
     }
 
+    private void OnCustomize(InputAction.CallbackContext ctx)
+    {
+        if (customizeOpen) CloseCustomize();
+        else OpenCustomize();
+    }
+
     //Actions #====================#
     private void TryShootOnce()
     {
@@ -123,7 +138,7 @@ public class WeaponController : MonoBehaviour
     private void ApplyAimIn()
     {
         var w = inventory != null ? inventory.Active : null;
-        if (w == null) return;
+        if (w == null || w.IsCustomizing) return;
 
         w.StartAim();
 
@@ -156,8 +171,41 @@ public class WeaponController : MonoBehaviour
         }
     }
 
+    private void OpenCustomize()
+    {
+        var w = inventory != null ? inventory.Active : null;
+        if (w == null || w.IsReloading) return;
+
+        ApplyAimOut();
+        if (!w.StartCustomize()) return;
+
+        customizeOpen = true;
+        customizingWeapon = w;
+        if (movement != null) movement.lookInputLocked = true;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        OnCustomizeOpened?.Invoke(w);
+    }
+
+    private void CloseCustomize()
+    {
+        if (!customizeOpen) return;
+
+        customizeOpen = false;
+        if (customizingWeapon != null) customizingWeapon.StopCustomize();
+        customizingWeapon = null;
+        if (movement != null) movement.lookInputLocked = false;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        OnCustomizeClosed?.Invoke();
+
+        if (aimHeld) ApplyAimIn();
+    }
+
     private void HandleWeaponChanged(Weapon oldWeapon, Weapon newWeapon)
     {
+        CloseCustomize();
+
         //If aim is held through a weapon swap, re-apply to the new weapon
         if (aimHeld) ApplyAimIn();
         else ApplyAimOut();

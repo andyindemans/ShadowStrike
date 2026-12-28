@@ -34,6 +34,8 @@ public class Movement : MonoBehaviour
     //Recoil — written by WeaponRecoil each frame; added on top of mouse-driven angles in Look().
     [HideInInspector] public float recoilPitchOffset;
     [HideInInspector] public float recoilYawOffset;
+    //Look lock — set by WeaponController while the attachment menu is open; Look() ignores mouse input.
+    [HideInInspector] public bool lookInputLocked;
     private Vector3 direction;
     private bool isRunning;
 
@@ -334,7 +336,7 @@ public class Movement : MonoBehaviour
 
     private void Look()
     {
-        Vector2 mouseDelta = movementSystem.Movement.MouseLook.ReadValue<Vector2>();
+        Vector2 mouseDelta = lookInputLocked ? Vector2.zero : movementSystem.Movement.MouseLook.ReadValue<Vector2>();
         float mouseX = mouseDelta.x * sensitivity * 0.01f * sensMultiplier;
         float mouseY = mouseDelta.y * sensitivity * 0.01f * sensMultiplier;
 

@@ -15,6 +15,7 @@ public struct WeaponStats
     public ADSProfile adsProfile;
     public SprintPoseProfile sprintPoseProfile;
     public SlidePoseProfile slidePoseProfile;
+    public CustomizePoseProfile customizePoseProfile;
     public WeaponMotionProfile motionProfile;
     public bool oneHanded;
 
@@ -35,6 +36,7 @@ public struct WeaponStats
         s.adsProfile = data.adsProfile;
         s.sprintPoseProfile = data.sprintPoseProfile;
         s.slidePoseProfile = data.slidePoseProfile;
+        s.customizePoseProfile = data.customizePoseProfile;
         s.motionProfile = data.motionProfile;
         s.oneHanded = data.oneHanded;
 

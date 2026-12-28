@@ -317,6 +317,15 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Customize"",
+                    ""type"": ""Button"",
+                    ""id"": ""aa000005-0000-4000-8000-000000000005"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -407,6 +416,17 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
                     ""action"": ""Inspect"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""bb000008-0000-4000-8000-000000000008"",
+                    ""path"": ""<Keyboard>/b"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard"",
+                    ""action"": ""Customize"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -435,6 +455,7 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         m_Weapon_Aim = m_Weapon.FindAction("Aim", throwIfNotFound: true);
         m_Weapon_SwitchWeapon = m_Weapon.FindAction("SwitchWeapon", throwIfNotFound: true);
         m_Weapon_Inspect = m_Weapon.FindAction("Inspect", throwIfNotFound: true);
+        m_Weapon_Customize = m_Weapon.FindAction("Customize", throwIfNotFound: true);
     }
 
     ~@MovementSystem()
@@ -683,6 +704,7 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
     private readonly InputAction m_Weapon_Aim;
     private readonly InputAction m_Weapon_SwitchWeapon;
     private readonly InputAction m_Weapon_Inspect;
+    private readonly InputAction m_Weapon_Customize;
     /// <summary>
     /// Provides access to input actions defined in input action map "Weapon".
     /// </summary>
@@ -714,6 +736,10 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Weapon/Inspect".
         /// </summary>
         public InputAction @Inspect => m_Wrapper.m_Weapon_Inspect;
+        /// <summary>
+        /// Provides access to the underlying input action "Weapon/Customize".
+        /// </summary>
+        public InputAction @Customize => m_Wrapper.m_Weapon_Customize;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -755,6 +781,9 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
             @Inspect.started += instance.OnInspect;
             @Inspect.performed += instance.OnInspect;
             @Inspect.canceled += instance.OnInspect;
+            @Customize.started += instance.OnCustomize;
+            @Customize.performed += instance.OnCustomize;
+            @Customize.canceled += instance.OnCustomize;
         }
 
         /// <summary>
@@ -781,6 +810,9 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
             @Inspect.started -= instance.OnInspect;
             @Inspect.performed -= instance.OnInspect;
             @Inspect.canceled -= instance.OnInspect;
+            @Customize.started -= instance.OnCustomize;
+            @Customize.performed -= instance.OnCustomize;
+            @Customize.canceled -= instance.OnCustomize;
         }
 
         /// <summary>
@@ -926,5 +958,12 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnInspect(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Customize" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnCustomize(InputAction.CallbackContext context);
     }
 }

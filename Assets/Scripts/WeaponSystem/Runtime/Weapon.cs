@@ -40,6 +40,7 @@ public class Weapon : MonoBehaviour
     public WeaponStats EffectiveStats => effectiveStats;
     public bool IsReloading { get; private set; }
     public bool IsAiming { get; private set; }
+    public bool IsCustomizing { get; private set; }
 
     public void Initialize(AmmoReserve ammoReserve)
     {
@@ -69,6 +70,7 @@ public class Weapon : MonoBehaviour
             IsAiming = false;
             OnAimOut?.Invoke();
         }
+        IsCustomizing = false;
         if (IsReloading)
         {
             CancelInvoke();
@@ -97,6 +99,7 @@ public class Weapon : MonoBehaviour
     public bool TryFire(Vector3 origin, Vector3 direction)
     {
         if (data == null || currentAmmo == null) return false;
+        if (IsCustomizing) return false;
         if (IsReloading)
         {
             reloadStopRequested = true;
@@ -125,7 +128,7 @@ public class Weapon : MonoBehaviour
 
     public bool StartReload()
     {
-        if (IsReloading) return false;
+        if (IsReloading || IsCustomizing) return false;
         if (data == null || currentAmmo == null) return false;
         if (magCount >= data.magSize) return false;
         if (reserve == null || reserve.GetCount(currentAmmo) <= 0) return false;
@@ -178,7 +181,7 @@ public class Weapon : MonoBehaviour
 
     public void StartAim()
     {
-        if (IsAiming) return;
+        if (IsAiming || IsCustomizing) return;
         IsAiming = true;
         OnAimIn?.Invoke();
     }
@@ -195,7 +198,29 @@ public class Weapon : MonoBehaviour
         OnInspect?.Invoke();
     }
 
+    public bool StartCustomize()
+    {
+        if (IsCustomizing || IsReloading) return false;
+        StopAim();
+        IsCustomizing = true;
+        return true;
+    }
+
+    public void StopCustomize()
+    {
+        IsCustomizing = false;
+    }
+
     //Attachments #================#
+    public AttachmentData GetAttachment(AttachmentSlot slot)
+    {
+        for (int i = 0; i < attachments.Count; i++)
+        {
+            if (attachments[i] != null && attachments[i].slot == slot) return attachments[i];
+        }
+        return null;
+    }
+
     public bool CanAccept(AttachmentData attachment)
     {
         if (attachment == null || data == null) return false;

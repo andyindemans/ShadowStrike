@@ -22,7 +22,7 @@ Code is split into two top-level subsystems under [Assets/Scripts/](Assets/Scrip
 ### WeaponSystem
 Three-layer separation under [Assets/Scripts/WeaponSystem/](Assets/Scripts/WeaponSystem/):
 
-- **Data/** — `ScriptableObject` configs ([WeaponData](Assets/Scripts/WeaponSystem/Data/WeaponData.cs), [AmmoType](Assets/Scripts/WeaponSystem/Data/AmmoType.cs), [AttachmentData](Assets/Scripts/WeaponSystem/Data/AttachmentData.cs) + `Barrel`/`Muzzle`/`Scope` subclasses, [RecoilProfile](Assets/Scripts/WeaponSystem/Data/RecoilProfile.cs), [ADSProfile](Assets/Scripts/WeaponSystem/Data/ADSProfile.cs), [SprintPoseProfile](Assets/Scripts/WeaponSystem/Data/SprintPoseProfile.cs)). Authored assets live in [Assets/WeaponAssets/](Assets/WeaponAssets/). The `CreateAssetMenu` path is `ShadowStrike/Weapons/...`.
+- **Data/** — `ScriptableObject` configs ([WeaponData](Assets/Scripts/WeaponSystem/Data/WeaponData.cs), [AmmoType](Assets/Scripts/WeaponSystem/Data/AmmoType.cs), [AttachmentData](Assets/Scripts/WeaponSystem/Data/AttachmentData.cs) + `Barrel`/`Muzzle`/`Scope`/`Grip`/`Stock` subclasses, [RecoilProfile](Assets/Scripts/WeaponSystem/Data/RecoilProfile.cs), [ADSProfile](Assets/Scripts/WeaponSystem/Data/ADSProfile.cs), [SprintPoseProfile](Assets/Scripts/WeaponSystem/Data/SprintPoseProfile.cs)). Authored assets live in [Assets/WeaponAssets/](Assets/WeaponAssets/). The `CreateAssetMenu` path is `ShadowStrike/Weapons/...`.
 - **Firing/** — strategy pattern. [IFirer](Assets/Scripts/WeaponSystem/Firing/IFirer.cs) takes a [FireContext](Assets/Scripts/WeaponSystem/Firing/FireContext.cs) struct; [HitscanFirer](Assets/Scripts/WeaponSystem/Firing/HitscanFirer.cs) and [ProjectileFirer](Assets/Scripts/WeaponSystem/Firing/ProjectileFirer.cs) are the implementations, picked from `WeaponData.firingMode`. Damage flows through [IDamageable](Assets/Scripts/WeaponSystem/Firing/IDamageable.cs). [Spread.Apply](Assets/Scripts/WeaponSystem/Firing/Spread.cs) randomizes direction by degrees.
 - **Runtime/** — `MonoBehaviour` components composed on prefabs.
 
@@ -47,7 +47,8 @@ Each weapon is authored once as a self-contained prefab (`Weapon_Pistol`, `Weapo
 4. Tune per-weapon defaults on the prefab's `Weapon` (`attachments`, `currentAmmo`; leave `magCount` at 0 to start with a full mag).
 5. For part animations, add an `Animator` then a `WeaponViewModel` to the root, and give the `Animator` an Animator Override Controller of `WeaponParts.controller` with the weapon's clips (see "Weapon part animations").
 6. For arms, add `RightHandTarget` and `LeftHandTarget` children to the root (wrist poses: +z toward the knuckles, +y back of the hand) and nest `Assets/WeaponAssets/Arms/Arms.prefab` under the root (see "First-person arms").
-7. Reference the prefab from `PlayerInventory.startingLoadout` or pass it to `PickUp`.
+7. For attachments, add an empty `AttachPoint_<Slot>` child to the root for every slot in `WeaponData.allowedAttachmentSlots`, and list the selectable attachments in `WeaponData.availableAttachments` (see "Attachment customization").
+8. Reference the prefab from `PlayerInventory.startingLoadout` or pass it to `PickUp`.
 
 [WeaponController](Assets/Scripts/WeaponSystem/Runtime/WeaponController.cs) is the input bridge. It also drives camera FOV lerp and applies `aimMoveSpeedMultiplier` to `Movement.maxSpeed` (caching/restoring base speed) on aim in/out.
 
@@ -60,6 +61,7 @@ The viewmodel rig has a chain of intermediate transforms, and **each transform h
 | `AimRig` local pose      | [WeaponADSPose](Assets/Scripts/WeaponSystem/Runtime/WeaponADSPose.cs) (lerps to `ADSProfile` while aiming)              |
 | `SprintRig` local pose   | [WeaponSprintPose](Assets/Scripts/WeaponSystem/Runtime/WeaponSprintPose.cs) (lerps to `SprintPoseProfile` while sprinting & not allowed to fire) |
 | `SlideRig` local pose    | [WeaponSlidePose](Assets/Scripts/WeaponSystem/Runtime/WeaponSlidePose.cs) (cants to `SlidePoseProfile` around its `tiltPivot` while sliding & not aiming) |
+| `CustomizeRig` local pose | [WeaponCustomizePose](Assets/Scripts/WeaponSystem/Runtime/WeaponCustomizePose.cs) (turns to `CustomizePoseProfile` around its `tiltPivot` while the attachment menu is open) |
 | `MotionRig` local pose   | [WeaponMotion](Assets/Scripts/WeaponSystem/Runtime/WeaponMotion.cs) (procedural walk bob, idle breathing, look-delay sway)  |
 | `WeaponHolder` local pose| [WeaponRecoil](Assets/Scripts/WeaponSystem/Runtime/WeaponRecoil.cs) (visual gun kick offsets)                          |
 | `Camera.fieldOfView`     | [WeaponController](Assets/Scripts/WeaponSystem/Runtime/WeaponController.cs) (ADS FOV lerp)                              |
@@ -67,9 +69,17 @@ The viewmodel rig has a chain of intermediate transforms, and **each transform h
 | Weapon prefab root local pose | Static hold pose from the prefab; that prefab's `Animator` tilts it during reload clips (curve path `""`) and Write Defaults returns it |
 | Arm bones (`*Arm`, `*Forearm`, `*Hand`) under a weapon prefab's `Arms` | [FirstPersonArms](Assets/Scripts/WeaponSystem/Runtime/FirstPersonArms.cs) (two-bone IK onto the hand targets, in `LateUpdate`) |
 
-The hierarchy is `PlayerCam → AimRig → SprintRig → SlideRig → MotionRig → WeaponHolder → viewmodel` so the effects compose. When adding a new pose driver, insert a new rig transform with its own owner rather than sharing.
+The hierarchy is `PlayerCam → AimRig → SprintRig → SlideRig → CustomizeRig → MotionRig → WeaponHolder → viewmodel` so the effects compose. When adding a new pose driver, insert a new rig transform with its own owner rather than sharing.
 
 [WeaponViewModel](Assets/Scripts/WeaponSystem/Runtime/WeaponViewModel.cs) is the animation/FX bridge — it subscribes to `Weapon` events and fires animator triggers/bools. Animator parameter names are constants on that class (`ParamFire`, `ParamReload`, etc.); reuse them rather than re-stringifying. On enable it also pushes `FireRate`, `PerRoundReload` and the current `Empty` state, because a holstered weapon's `Animator` resets. `ReloadSpeed` is set at the start of each reload phase to `1 / that phase's duration`.
+
+#### Attachment customization
+`B` (the `Customize` action in the `Weapon` map) toggles a customize session owned by [WeaponController](Assets/Scripts/WeaponSystem/Runtime/WeaponController.cs). Opening it cancels aim, sets `Weapon.IsCustomizing`, sets `Movement.lookInputLocked` and unlocks the cursor; closing it (`B` again, or any weapon change) reverses that. It cannot be opened during a reload. While `IsCustomizing`, `Weapon` refuses `TryFire`, `StartReload` and `StartAim`, the sprint and slide poses stand down, and movement stays live.
+
+- **Slots** are the `AttachmentSlot` flags: `Muzzle`, `Barrel`, `Scope` (shown as "Sights"), `Stock`, `Grip` (shown as "Undergrip"). A slot is offered when `WeaponData.allowedAttachmentSlots` includes it **and** the weapon root has an `AttachPoint_<Slot>` child (found by name, like the hand targets).
+- **Options** per slot are the entries of `WeaponData.availableAttachments` with that slot, plus "None" to unequip. `Weapon.CanAccept` still only checks the slot mask.
+- [WeaponAttachmentMenu](Assets/Scripts/WeaponSystem/Runtime/WeaponAttachmentMenu.cs) subscribes to `WeaponController.OnCustomizeOpened(weapon)` / `OnCustomizeClosed` and to that weapon's `OnAttachmentChanged`. It builds a placeholder uGUI canvas in code (plus an `EventSystem` with `InputSystemUIInputModule` if the scene has none — IMGUI does not receive input with the Input System package) and places each slot's area over its anchor every `LateUpdate`, clamped to the screen. Selecting goes through `Weapon.AddAttachment` / `RemoveAttachment`, so stats rebuild as usual.
+- The pose is `WeaponData.customizePoseProfile` (read through `EffectiveStats`). Attachments have no models yet; the `AttachPoint_<Slot>` transforms are where they will mount.
 
 #### Reload modes
 `WeaponData.reloadMode` picks how [Weapon](Assets/Scripts/WeaponSystem/Runtime/Weapon.cs) reloads:
