@@ -5,46 +5,49 @@ public class PlayerInventory : MonoBehaviour
 {
     public const int SLOT_COUNT = 2;
 
-    //Slots #======================#
-    public Weapon[] slots = new Weapon[SLOT_COUNT];
+    //Refs #=======================#
+    public Transform weaponHolder;
+
+    //Loadout #====================#
+    public Weapon[] startingLoadout = new Weapon[SLOT_COUNT];   // weapon prefabs, spawned under weaponHolder
     public int activeSlot = 0;
 
     //Ammo #=======================#
     public AmmoReserve reserve;
 
+    //Runtime #====================#
+    private readonly Weapon[] slots = new Weapon[SLOT_COUNT];
+
     //Events #=====================#
     public event Action<Weapon, Weapon> OnWeaponChanged; // (oldActive, newActive)
 
-    public Weapon Active =>
-        (slots != null && activeSlot >= 0 && activeSlot < slots.Length) ? slots[activeSlot] : null;
+    public Weapon Active => GetSlot(activeSlot);
+
+    public Weapon GetSlot(int slot)
+    {
+        return (slot >= 0 && slot < slots.Length) ? slots[slot] : null;
+    }
 
     private void Awake()
     {
         if (reserve == null) reserve = GetComponent<AmmoReserve>();
-        if (slots == null || slots.Length != SLOT_COUNT)
+        if (weaponHolder == null)
         {
-            var resized = new Weapon[SLOT_COUNT];
-            if (slots != null)
-            {
-                for (int i = 0; i < Mathf.Min(slots.Length, SLOT_COUNT); i++) resized[i] = slots[i];
-            }
-            slots = resized;
+            var recoil = GetComponentInParent<WeaponRecoil>();
+            if (recoil != null) weaponHolder = recoil.weaponHolder;
         }
+        if (weaponHolder == null) Debug.LogError("PlayerInventory has no weaponHolder to spawn weapons under.", this);
         activeSlot = Mathf.Clamp(activeSlot, 0, slots.Length - 1);
     }
 
     private void Start()
     {
-        //Disable all first so Initialize can set state before OnEnable fires events.
-        for (int i = 0; i < slots.Length; i++)
+        if (startingLoadout != null)
         {
-            if (slots[i] != null) slots[i].gameObject.SetActive(false);
-        }
-        for (int i = 0; i < slots.Length; i++)
-        {
-            var w = slots[i];
-            if (w == null) continue;
-            w.Initialize(reserve);
+            for (int i = 0; i < Mathf.Min(startingLoadout.Length, SLOT_COUNT); i++)
+            {
+                if (startingLoadout[i] != null) slots[i] = Spawn(startingLoadout[i]);
+            }
         }
         //Now enable the active slot — this fires OnEnable → OnEquip / OnAmmoChanged cleanly.
         if (Active != null) Active.gameObject.SetActive(true);
@@ -52,8 +55,9 @@ public class PlayerInventory : MonoBehaviour
 
     public void Equip(int slot)
     {
-        if (slots == null || slot < 0 || slot >= slots.Length) return;
-        if (slot == activeSlot && slots[slot] != null && slots[slot].gameObject.activeSelf) return;
+        if (slot < 0 || slot >= slots.Length) return;
+        if (slots[slot] == null) return;
+        if (slot == activeSlot && slots[slot].gameObject.activeSelf) return;
 
         var oldActive = Active;
         if (oldActive != null) oldActive.gameObject.SetActive(false);
@@ -76,17 +80,37 @@ public class PlayerInventory : MonoBehaviour
         }
     }
 
-    public bool PickUp(Weapon weapon, int preferredSlot = -1)
+    public bool PickUp(Weapon weaponPrefab, int preferredSlot = -1)
     {
-        if (weapon == null) return false;
+        if (weaponPrefab == null) return false;
         int target = preferredSlot >= 0 && preferredSlot < slots.Length ? preferredSlot : FindEmptySlot();
         if (target < 0) target = activeSlot; // replace active if full
-        if (slots[target] != null) Destroy(slots[target].gameObject);
-        slots[target] = weapon;
-        weapon.gameObject.SetActive(false);       // initialize before any OnEnable event fires
-        weapon.Initialize(reserve);
-        weapon.gameObject.SetActive(target == activeSlot);
+
+        var replaced = slots[target];
+        if (replaced != null)
+        {
+            replaced.gameObject.SetActive(false);
+            Destroy(replaced.gameObject);
+        }
+
+        var spawned = Spawn(weaponPrefab);
+        slots[target] = spawned;
+
+        if (target == activeSlot)
+        {
+            spawned.gameObject.SetActive(true);
+            OnWeaponChanged?.Invoke(replaced, spawned);
+        }
         return true;
+    }
+
+    private Weapon Spawn(Weapon weaponPrefab)
+    {
+        var weapon = Instantiate(weaponPrefab, weaponHolder, false);
+        //Disable before Initialize so no OnEnable event fires on a half-set-up weapon.
+        weapon.gameObject.SetActive(false);
+        weapon.Initialize(reserve);
+        return weapon;
     }
 
     private int FindEmptySlot()

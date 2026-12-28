@@ -37,7 +37,15 @@ Anything that reads weapon stats at runtime (recoil, spread, ADS pose, FOV, move
 #### Event bus on Weapon
 [Weapon.cs](Assets/Scripts/WeaponSystem/Runtime/Weapon.cs) exposes events (`OnFired`, `OnReloadStart/Finish`, `OnEquip/Holster`, `OnAimIn/Out`, `OnInspect`, `OnAmmoChanged`, `OnAttachmentChanged`). Everything else (recoil, viewmodel/animator bridge, UI) subscribes — there is no central tick loop coordinating them. When adding a new visual/audio/UI reaction, subscribe to events; do not poll `Weapon` state.
 
-[PlayerInventory](Assets/Scripts/WeaponSystem/Runtime/PlayerInventory.cs) holds two slots, calls `Initialize` while inactive (so `OnEnable` fires `OnEquip`/`OnAmmoChanged` cleanly on the active weapon), and raises `OnWeaponChanged(old, new)`.
+[PlayerInventory](Assets/Scripts/WeaponSystem/Runtime/PlayerInventory.cs) holds two slots and **spawns weapons from prefabs** — no weapon lives on the player object. `startingLoadout` is a list of weapon prefabs instantiated under `weaponHolder` at `Start`; `PickUp(weaponPrefab)` does the same at runtime (first empty slot, otherwise it replaces and destroys the active weapon). It calls `Initialize` while the instance is inactive (so `OnEnable` fires `OnEquip`/`OnAmmoChanged` cleanly on the active weapon), raises `OnWeaponChanged(old, new)`, and `Equip` ignores empty slots. Read slots through `Active` / `GetSlot(i)`.
+
+#### Weapon prefabs
+Each weapon is authored once as a self-contained prefab (`Weapon_Pistol`, `Weapon_Shotgun` under [Assets/WeaponAssets/](Assets/WeaponAssets/)`<Category>/Prefabs/`). To add a weapon:
+1. Create its `WeaponData` asset (and `AmmoType` if new).
+2. Create a prefab whose root has the `Weapon` component (`data` assigned), with a `Muzzle` child wired to `Weapon.muzzle` and the model as a child.
+3. Set the root's **local position/rotation to the hold pose** — the prefab is instantiated under `WeaponHolder` with its local transform kept.
+4. Tune per-weapon defaults on the prefab's `Weapon` (`attachments`, `currentAmmo`; leave `magCount` at 0 to start with a full mag).
+5. Reference the prefab from `PlayerInventory.startingLoadout` or pass it to `PickUp`.
 
 [WeaponController](Assets/Scripts/WeaponSystem/Runtime/WeaponController.cs) is the input bridge. It also drives camera FOV lerp and applies `aimMoveSpeedMultiplier` to `Movement.maxSpeed` (caching/restoring base speed) on aim in/out.
 
