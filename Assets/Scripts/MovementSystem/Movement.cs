@@ -258,7 +258,7 @@ public class Movement : MonoBehaviour
         if (Mathf.Sqrt((Mathf.Pow(rb.linearVelocity.x, 2) + Mathf.Pow(rb.linearVelocity.z, 2))) > maxSpeed)
         {
             float fallspeed = rb.linearVelocity.y;
-            Vector3 n = rb.linearVelocity.normalized * maxSpeed;
+            Vector3 n = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z).normalized * maxSpeed;
             rb.linearVelocity = new Vector3(n.x, fallspeed, n.z);
         }
 
@@ -351,7 +351,7 @@ public class Movement : MonoBehaviour
         float u = Mathf.DeltaAngle(lookAngle, moveAngle);
         float v = 90 - u;
 
-        float magnitude = rb.linearVelocity.magnitude;
+        float magnitude = new Vector2(rb.linearVelocity.x, rb.linearVelocity.z).magnitude;
         float yMag = magnitude * Mathf.Cos(u * Mathf.Deg2Rad);
         float xMag = magnitude * Mathf.Cos(v * Mathf.Deg2Rad);
 
