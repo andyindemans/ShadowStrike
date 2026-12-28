@@ -49,7 +49,7 @@ MonoBehaviour:
     aimPositionOffset: {x: -0.15, y: 0.15, z: 0}
     aimRotationOffset: {x: 0, y: 2, z: 0}
     adsLerpSpeed: 12
-  oneHanded: 1
+  oneHanded: 0
   sprintPoseProfile:
     sprintPositionOffset: {x: 0, y: -0.5, z: 0}
     sprintRotationOffset: {x: -75, y: 0, z: 0}
