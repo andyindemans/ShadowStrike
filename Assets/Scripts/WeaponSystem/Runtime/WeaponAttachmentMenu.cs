@@ -5,32 +5,37 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 // Attachment selection UI. While WeaponController has its customize session open, shows one
-// selection area per allowed slot, placed on screen over that slot's AttachPoint_<Slot> child
-// of the weapon root. Placeholder visuals, built entirely in code — no scene or prefab wiring.
+// square box per allowed slot in a row above or below the weapon, each joined by a guide line
+// to that slot's AttachPoint_<Slot> child of the weapon root. Clicking a box opens a grid of
+// square option tiles. Every box and tile reserves a preview square for the attachment model.
+// Placeholder visuals, built entirely in code — no scene or prefab wiring.
 public class WeaponAttachmentMenu : MonoBehaviour
 {
     public const string AnchorPrefix = "AttachPoint_";
 
-    private static readonly AttachmentSlot[] SlotOrder =
-    {
-        AttachmentSlot.Muzzle,
-        AttachmentSlot.Barrel,
-        AttachmentSlot.Scope,
-        AttachmentSlot.Stock,
-        AttachmentSlot.Grip,
-    };
+    private const float OptionGap = 8f;
+    private const float AnchorDotSize = 8f;
 
-    private static readonly Color HeaderColor   = new Color(0.10f, 0.10f, 0.10f, 0.85f);
-    private static readonly Color OptionColor   = new Color(0.18f, 0.18f, 0.18f, 0.90f);
+    //Row order is front-to-back on the gun, laid out left-to-right (the customize pose swings the muzzle left).
+    private static readonly AttachmentSlot[] TopRow    = { AttachmentSlot.Muzzle, AttachmentSlot.Barrel, AttachmentSlot.Scope };
+    private static readonly AttachmentSlot[] BottomRow = { AttachmentSlot.Grip, AttachmentSlot.Stock };
+
+    private static readonly Color BoxColor      = new Color(0.10f, 0.10f, 0.10f, 0.85f);
+    private static readonly Color PreviewColor  = new Color(1.00f, 1.00f, 1.00f, 0.06f);
     private static readonly Color EquippedColor = new Color(0.20f, 0.45f, 0.70f, 0.95f);
+    private static readonly Color LineColor     = new Color(1.00f, 1.00f, 1.00f, 0.80f);
 
     //Refs #=======================#
     public WeaponController controller;
 
-    //Config #=====================#
-    public Vector2 areaSize = new Vector2(240f, 28f);
-    public float optionHeight = 26f;
-    public int fontSize = 15;
+    //Config (canvas units at 1920x1080) #=======#
+    public float boxSize = 120f;
+    public float boxGap = 36f;
+    public float rowOffset = 210f;          // weapon centre to row centre
+    public float layoutSlack = 12f;         // weapon drift the boxes ignore, so sway only moves the line ends
+    public float lineThickness = 2f;
+    public int optionsPerRow = 4;
+    public int fontSize = 14;
 
     //Runtime #====================#
     private readonly List<SlotArea> areas = new List<SlotArea>();
@@ -39,20 +44,34 @@ public class WeaponAttachmentMenu : MonoBehaviour
     private Font font;
     private Weapon weapon;
     private SlotArea expandedArea;
+    private Vector2 layoutCentre;
+    private bool snapLayout;
+
+    private sealed class Tile
+    {
+        public RectTransform root;
+        public Image background;
+        public Button button;
+        public Text title;
+        public Text caption;
+    }
 
     private sealed class Option
     {
         public AttachmentData attachment;
-        public Image background;
+        public Tile tile;
     }
 
     private sealed class SlotArea
     {
         public AttachmentSlot slot;
+        public bool topRow;
         public Transform anchor;
-        public RectTransform root;
-        public Text header;
-        public RectTransform optionList;
+        public Vector2 anchorPoint;
+        public Tile box;
+        public RectTransform line;
+        public RectTransform dot;
+        public RectTransform optionGrid;
         public readonly List<Option> options = new List<Option>();
     }
 
@@ -62,7 +81,9 @@ public class WeaponAttachmentMenu : MonoBehaviour
 
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         BuildCanvas();
-        for (int i = 0; i < SlotOrder.Length; i++) areas.Add(BuildArea(SlotOrder[i]));
+        for (int i = 0; i < TopRow.Length; i++) areas.Add(BuildArea(TopRow[i], true));
+        for (int i = 0; i < BottomRow.Length; i++) areas.Add(BuildArea(BottomRow[i], false));
+        for (int i = 0; i < areas.Count; i++) areas[i].box.root.SetAsLastSibling();
         EnsureEventSystem();
     }
 
@@ -94,8 +115,17 @@ public class WeaponAttachmentMenu : MonoBehaviour
         Camera viewCamera = controller != null ? controller.viewCamera : null;
         if (viewCamera == null) return;
 
-        Rect bounds = canvasRect.rect;
-        Vector2 halfSize = areaSize * 0.5f;
+        if (!ProjectAnchors(viewCamera, out Vector2 anchorCentre)) return;
+        FollowLayoutCentre(anchorCentre);
+        PlaceRow(true);
+        PlaceRow(false);
+    }
+
+    //Layout #=====================#
+    private bool ProjectAnchors(Camera viewCamera, out Vector2 anchorCentre)
+    {
+        anchorCentre = Vector2.zero;
+        int count = 0;
 
         for (int i = 0; i < areas.Count; i++)
         {
@@ -103,11 +133,79 @@ public class WeaponAttachmentMenu : MonoBehaviour
             if (area.anchor == null) continue;
 
             Vector3 screenPoint = viewCamera.WorldToScreenPoint(area.anchor.position);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenPoint, null, out Vector2 local);
-            local.x = Mathf.Clamp(local.x, bounds.xMin + halfSize.x, bounds.xMax - halfSize.x);
-            local.y = Mathf.Clamp(local.y, bounds.yMin + halfSize.y, bounds.yMax - halfSize.y);
-            area.root.anchoredPosition = local;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenPoint, null, out area.anchorPoint);
+            anchorCentre += area.anchorPoint;
+            count++;
         }
+
+        if (count == 0) return false;
+        anchorCentre /= count;
+        return true;
+    }
+
+    private void FollowLayoutCentre(Vector2 anchorCentre)
+    {
+        if (snapLayout)
+        {
+            layoutCentre = anchorCentre;
+            snapLayout = false;
+            return;
+        }
+
+        Vector2 offset = anchorCentre - layoutCentre;
+        float distance = offset.magnitude;
+        if (distance > layoutSlack) layoutCentre += offset * (1f - layoutSlack / distance);
+    }
+
+    private void PlaceRow(bool topRow)
+    {
+        int count = 0;
+        for (int i = 0; i < areas.Count; i++)
+        {
+            if (areas[i].anchor != null && areas[i].topRow == topRow) count++;
+        }
+        if (count == 0) return;
+
+        Rect bounds = canvasRect.rect;
+        float half = boxSize * 0.5f;
+        float step = boxSize + boxGap;
+        float rowWidth = count * step - boxGap;
+
+        float rowCentre = ClampCentre(layoutCentre.x, rowWidth * 0.5f, bounds);
+        float y = Mathf.Clamp(layoutCentre.y + (topRow ? rowOffset : -rowOffset), bounds.yMin + half, bounds.yMax - half);
+        float x = rowCentre - rowWidth * 0.5f + half;
+
+        for (int i = 0; i < areas.Count; i++)
+        {
+            SlotArea area = areas[i];
+            if (area.anchor == null || area.topRow != topRow) continue;
+
+            var boxPosition = new Vector2(x, y);
+            area.box.root.anchoredPosition = boxPosition;
+
+            Vector2 edgeFacingWeapon = boxPosition + new Vector2(0f, topRow ? -half : half);
+            StretchLine(area.line, edgeFacingWeapon, area.anchorPoint);
+            area.dot.anchoredPosition = area.anchorPoint;
+
+            float gridShift = ClampCentre(x, area.optionGrid.sizeDelta.x * 0.5f, bounds) - x;
+            float gridOffset = half + OptionGap;
+            area.optionGrid.anchoredPosition = new Vector2(gridShift, topRow ? gridOffset : -gridOffset);
+
+            x += step;
+        }
+    }
+
+    private static float ClampCentre(float centre, float halfWidth, Rect bounds)
+    {
+        return Mathf.Clamp(centre, bounds.xMin + halfWidth, bounds.xMax - halfWidth);
+    }
+
+    private void StretchLine(RectTransform line, Vector2 from, Vector2 to)
+    {
+        Vector2 delta = to - from;
+        line.anchoredPosition = (from + to) * 0.5f;
+        line.sizeDelta = new Vector2(delta.magnitude, lineThickness);
+        line.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
     }
 
     //Session #====================#
@@ -118,13 +216,18 @@ public class WeaponAttachmentMenu : MonoBehaviour
         weapon = shownWeapon;
         weapon.OnAttachmentChanged += HandleAttachmentChanged;
         expandedArea = null;
+        snapLayout = true;
 
         for (int i = 0; i < areas.Count; i++)
         {
             SlotArea area = areas[i];
             area.anchor = FindAnchor(area.slot);
-            area.root.gameObject.SetActive(area.anchor != null);
-            if (area.anchor != null) BuildOptions(area);
+
+            bool shown = area.anchor != null;
+            area.box.root.gameObject.SetActive(shown);
+            area.line.gameObject.SetActive(shown);
+            area.dot.gameObject.SetActive(shown);
+            if (shown) BuildOptions(area);
         }
 
         Refresh();
@@ -158,7 +261,7 @@ public class WeaponAttachmentMenu : MonoBehaviour
     private void ToggleArea(SlotArea area)
     {
         expandedArea = expandedArea == area ? null : area;
-        if (expandedArea != null) expandedArea.root.SetAsLastSibling();
+        if (expandedArea != null) expandedArea.box.root.SetAsLastSibling();
         Refresh();
     }
 
@@ -181,13 +284,13 @@ public class WeaponAttachmentMenu : MonoBehaviour
             if (area.anchor == null) continue;
 
             AttachmentData equipped = weapon.GetAttachment(area.slot);
-            area.header.text = $"{LabelFor(area.slot)}: {DisplayName(equipped)}";
-            area.optionList.gameObject.SetActive(area == expandedArea);
+            area.box.caption.text = DisplayName(equipped);
+            area.optionGrid.gameObject.SetActive(area == expandedArea);
 
             for (int j = 0; j < area.options.Count; j++)
             {
                 Option option = area.options[j];
-                option.background.color = option.attachment == equipped ? EquippedColor : OptionColor;
+                option.tile.background.color = option.attachment == equipped ? EquippedColor : BoxColor;
             }
         }
     }
@@ -231,19 +334,23 @@ public class WeaponAttachmentMenu : MonoBehaviour
         new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
     }
 
-    private SlotArea BuildArea(AttachmentSlot slot)
+    private SlotArea BuildArea(AttachmentSlot slot, bool topRow)
     {
-        var area = new SlotArea { slot = slot };
-        area.root = CreateRect(slot + "Area", canvasRect, areaSize);
+        var area = new SlotArea { slot = slot, topRow = topRow };
 
-        Button header = CreateButton("Header", area.root, areaSize, HeaderColor, out area.header, out _);
-        header.onClick.AddListener(() => ToggleArea(area));
+        area.line = CreateImage(slot + "Line", canvasRect, new Vector2(0f, lineThickness), LineColor).rectTransform;
+        area.dot = CreateImage(slot + "Dot", canvasRect, new Vector2(AnchorDotSize, AnchorDotSize), LineColor).rectTransform;
 
-        area.optionList = CreateRect("Options", area.root, areaSize);
-        area.optionList.pivot = new Vector2(0.5f, 1f);
-        area.optionList.anchoredPosition = new Vector2(0f, -areaSize.y * 0.5f);
+        area.box = BuildTile(slot + "Box", canvasRect);
+        area.box.title.text = LabelFor(slot);
+        area.box.button.onClick.AddListener(() => ToggleArea(area));
 
-        area.root.gameObject.SetActive(false);
+        area.optionGrid = CreateRect("Options", area.box.root, Vector2.zero);
+        area.optionGrid.pivot = new Vector2(0.5f, topRow ? 0f : 1f);
+
+        area.box.root.gameObject.SetActive(false);
+        area.line.gameObject.SetActive(false);
+        area.dot.gameObject.SetActive(false);
         return area;
     }
 
@@ -251,7 +358,7 @@ public class WeaponAttachmentMenu : MonoBehaviour
     {
         for (int i = 0; i < area.options.Count; i++)
         {
-            GameObject stale = area.options[i].background.gameObject;
+            GameObject stale = area.options[i].tile.root.gameObject;
             stale.SetActive(false);
             Destroy(stale);
         }
@@ -264,40 +371,88 @@ public class WeaponAttachmentMenu : MonoBehaviour
             if (available[i] != null && available[i].slot == area.slot) AddOption(area, available[i]);
         }
 
-        area.optionList.sizeDelta = new Vector2(areaSize.x, area.options.Count * optionHeight);
+        LayoutOptions(area);
     }
 
     private void AddOption(SlotArea area, AttachmentData attachment)
     {
-        Button button = CreateButton("Option", area.optionList, new Vector2(areaSize.x, optionHeight), OptionColor, out Text label, out Image background);
-
-        var rect = (RectTransform)button.transform;
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
-        rect.anchoredPosition = new Vector2(0f, -area.options.Count * optionHeight);
-
-        label.text = DisplayName(attachment);
-        button.onClick.AddListener(() => Select(area, attachment));
-        area.options.Add(new Option { attachment = attachment, background = background });
+        Tile tile = BuildTile("Option", area.optionGrid);
+        tile.caption.text = DisplayName(attachment);
+        tile.button.onClick.AddListener(() => Select(area, attachment));
+        area.options.Add(new Option { attachment = attachment, tile = tile });
     }
 
-    private Button CreateButton(string objectName, Transform parent, Vector2 size, Color color, out Text label, out Image background)
+    private void LayoutOptions(SlotArea area)
+    {
+        int count = area.options.Count;
+        int columns = Mathf.Min(count, Mathf.Max(1, optionsPerRow));
+        int rows = (count + columns - 1) / columns;
+        float step = boxSize + OptionGap;
+        var gridSize = new Vector2(columns * step - OptionGap, rows * step - OptionGap);
+        area.optionGrid.sizeDelta = gridSize;
+
+        float edgeNearBox = area.topRow ? 0f : 1f;
+        for (int i = 0; i < count; i++)
+        {
+            RectTransform rect = area.options[i].tile.root;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, edgeNearBox);
+
+            float x = -gridSize.x * 0.5f + boxSize * 0.5f + (i % columns) * step;
+            float fromEdge = boxSize * 0.5f + (i / columns) * step;
+            rect.anchoredPosition = new Vector2(x, area.topRow ? fromEdge : -fromEdge);
+        }
+    }
+
+    private Tile BuildTile(string objectName, Transform parent)
+    {
+        float titleHeight = boxSize * 0.2f;
+        float previewSize = boxSize * 0.5f;
+        float captionHeight = boxSize * 0.25f;
+        float padding = (boxSize - titleHeight - previewSize - captionHeight) * 0.25f;
+        float textWidth = boxSize - 8f;
+
+        float titleY = boxSize * 0.5f - padding - titleHeight * 0.5f;
+        float previewY = titleY - titleHeight * 0.5f - padding - previewSize * 0.5f;
+        float captionY = -boxSize * 0.5f + padding + captionHeight * 0.5f;
+
+        var tile = new Tile();
+        tile.background = CreateImage(objectName, parent, new Vector2(boxSize, boxSize), BoxColor);
+        tile.background.raycastTarget = true;
+        tile.root = tile.background.rectTransform;
+        tile.button = tile.root.gameObject.AddComponent<Button>();
+        tile.button.targetGraphic = tile.background;
+
+        Image preview = CreateImage("Preview", tile.root, new Vector2(previewSize, previewSize), PreviewColor);
+        preview.rectTransform.anchoredPosition = new Vector2(0f, previewY);
+
+        tile.title = CreateText("Title", tile.root, new Vector2(textWidth, titleHeight), titleY);
+        tile.caption = CreateText("Caption", tile.root, new Vector2(textWidth, captionHeight), captionY);
+        tile.caption.resizeTextForBestFit = true;
+        tile.caption.resizeTextMinSize = 8;
+        tile.caption.resizeTextMaxSize = fontSize;
+        return tile;
+    }
+
+    private Text CreateText(string objectName, Transform parent, Vector2 size, float y)
     {
         RectTransform rect = CreateRect(objectName, parent, size);
-        background = rect.gameObject.AddComponent<Image>();
-        background.color = color;
+        rect.anchoredPosition = new Vector2(0f, y);
 
-        Button button = rect.gameObject.AddComponent<Button>();
-        button.targetGraphic = background;
+        Text text = rect.gameObject.AddComponent<Text>();
+        text.font = font;
+        text.fontSize = fontSize;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        return text;
+    }
 
-        RectTransform labelRect = CreateRect("Label", rect, size);
-        label = labelRect.gameObject.AddComponent<Text>();
-        label.font = font;
-        label.fontSize = fontSize;
-        label.alignment = TextAnchor.MiddleCenter;
-        label.color = Color.white;
-        label.raycastTarget = false;
-
-        return button;
+    private static Image CreateImage(string objectName, Transform parent, Vector2 size, Color color)
+    {
+        Image image = CreateRect(objectName, parent, size).gameObject.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
     }
 
     private static RectTransform CreateRect(string objectName, Transform parent, Vector2 size)
