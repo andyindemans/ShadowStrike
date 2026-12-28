@@ -37,6 +37,7 @@ public class WeaponData : ScriptableObject
     public ADSProfile adsProfile;
     public bool oneHanded;
     public SprintPoseProfile sprintPoseProfile;
+    public SlidePoseProfile slidePoseProfile = SlidePoseProfile.Default;
 
     //Ammo #=======================#
     public List<AmmoType> acceptedAmmo = new List<AmmoType>();

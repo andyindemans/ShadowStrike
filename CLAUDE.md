@@ -49,11 +49,12 @@ The viewmodel rig has a chain of intermediate transforms, and **each transform h
 | `PlayerCam` rotation     | [Movement.Look()](Assets/Scripts/MovementSystem/Movement.cs) (mouse + recoil offsets)                                  |
 | `AimRig` local pose      | [WeaponADSPose](Assets/Scripts/WeaponSystem/Runtime/WeaponADSPose.cs) (lerps to `ADSProfile` while aiming)              |
 | `SprintRig` local pose   | [WeaponSprintPose](Assets/Scripts/WeaponSystem/Runtime/WeaponSprintPose.cs) (lerps to `SprintPoseProfile` while sprinting & not allowed to fire) |
+| `SlideRig` local pose    | [WeaponSlidePose](Assets/Scripts/WeaponSystem/Runtime/WeaponSlidePose.cs) (cants to `SlidePoseProfile` around its `tiltPivot` while sliding & not aiming) |
 | `MotionRig` local pose   | [WeaponMotion](Assets/Scripts/WeaponSystem/Runtime/WeaponMotion.cs) (procedural walk bob, idle breathing, look-delay sway)  |
 | `WeaponHolder` local pose| [WeaponRecoil](Assets/Scripts/WeaponSystem/Runtime/WeaponRecoil.cs) (visual gun kick offsets)                          |
 | `Camera.fieldOfView`     | [WeaponController](Assets/Scripts/WeaponSystem/Runtime/WeaponController.cs) (ADS FOV lerp)                              |
 
-The hierarchy is `PlayerCam → AimRig → SprintRig → MotionRig → WeaponHolder → viewmodel` so the effects compose. When adding a new pose driver, insert a new rig transform with its own owner rather than sharing.
+The hierarchy is `PlayerCam → AimRig → SprintRig → SlideRig → MotionRig → WeaponHolder → viewmodel` so the effects compose. When adding a new pose driver, insert a new rig transform with its own owner rather than sharing.
 
 [WeaponViewModel](Assets/Scripts/WeaponSystem/Runtime/WeaponViewModel.cs) is the animation/FX bridge — it subscribes to `Weapon` events and fires animator triggers/bools. Animator parameter names are constants on that class (`ParamFire`, `ParamReload`, etc.); reuse them rather than re-stringifying.
 
