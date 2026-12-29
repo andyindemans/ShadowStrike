@@ -34,4 +34,7 @@ public abstract class AttachmentData : ScriptableObject
     public float recoilMult    = 1f;
     public float rangeMult     = 1f;
     public float aimSpeedMult  = 1f;
+
+    //Visuals #====================#
+    public GameObject modelPrefab;   // spawned under the weapon's AttachPoint_<Slot>; its root local pose is the mount pose
 }

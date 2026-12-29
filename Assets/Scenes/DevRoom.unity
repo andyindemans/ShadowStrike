@@ -2988,7 +2988,7 @@ MonoBehaviour:
   weaponHolder: {fileID: 809344132}
   startingLoadout:
   - {fileID: 1822416637, guid: 9b576c66614e40e0a3936bbf398a1ae4, type: 3}
-  - {fileID: 2021232440, guid: 5eea43feb65e472c969c3a71f8d21af0, type: 3}
+  - {fileID: 730114203, guid: 0bdfe7424ede4e48b77cb2752335cbe7, type: 3}
   activeSlot: 0
   reserve: {fileID: 0}
 --- !u!114 &1923601496
@@ -3008,8 +3008,8 @@ MonoBehaviour:
     amount: 60
   - ammo: {fileID: 11400000, guid: 72bb1dc0fc74fdb49b83c14a2b6a30f2, type: 2}
     amount: 42
-  - ammo: {fileID: 0}
-    amount: 0
+  - ammo: {fileID: 11400000, guid: dbff6f58c176470ca05ad595b32ddab9, type: 2}
+    amount: 120
   - ammo: {fileID: 0}
     amount: 0
   - ammo: {fileID: 0}
