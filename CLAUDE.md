@@ -48,7 +48,8 @@ Each weapon is authored once as a self-contained prefab (`Weapon_Pistol`, `Weapo
 5. For part animations, add an `Animator` then a `WeaponViewModel` to the root, and give the `Animator` an Animator Override Controller of `WeaponParts.controller` with the weapon's clips (see "Weapon part animations").
 6. For arms, add `RightHandTarget` and `LeftHandTarget` children to the root (wrist poses: +z toward the knuckles, +y back of the hand) and nest `Assets/WeaponAssets/Arms/Arms.prefab` under the root (see "First-person arms").
 7. For attachments, add an empty `AttachPoint_<Slot>` child to the root for every slot in `WeaponData.allowedAttachmentSlots`, and list the selectable attachments in `WeaponData.availableAttachments`. If any of them has a `modelPrefab`, add a `WeaponAttachmentModels` to the root (see "Attachment customization").
-8. Reference the prefab from `PlayerInventory.startingLoadout` or pass it to `PickUp`.
+8. For ejected casings and a dropped magazine, add an `EjectionPort` child and a `WeaponDebris` to the root (see "Weapon debris").
+9. Reference the prefab from `PlayerInventory.startingLoadout` or pass it to `PickUp`.
 
 [WeaponController](Assets/Scripts/WeaponSystem/Runtime/WeaponController.cs) is the input bridge. It also drives camera FOV lerp and applies `aimMoveSpeedMultiplier` to `Movement.maxSpeed` (caching/restoring base speed) on aim in/out.
 
@@ -69,6 +70,7 @@ The viewmodel rig has a chain of intermediate transforms, and **each transform h
 | Weapon prefab root local pose | Static hold pose from the prefab; that prefab's `Animator` tilts it during reload clips (curve path `""`) and Write Defaults returns it |
 | Arm bones (`*Arm`, `*Forearm`, `*Hand`) under a weapon prefab's `Arms` | [FirstPersonArms](Assets/Scripts/WeaponSystem/Runtime/FirstPersonArms.cs) (two-bone IK onto the hand targets, in `LateUpdate`) |
 | Attachment model under a weapon prefab's `AttachPoint_<Slot>` | Spawned and destroyed by [WeaponAttachmentModels](Assets/Scripts/WeaponSystem/Runtime/WeaponAttachmentModels.cs); static pose from the attachment's `modelPrefab` root |
+| Ejected casings and dropped magazines (unparented, in the world) | Physics, after [WeaponDebris](Assets/Scripts/WeaponSystem/Runtime/WeaponDebris.cs) places and launches them |
 
 The hierarchy is `PlayerCam → AimRig → SprintRig → SlideRig → CustomizeRig → MotionRig → WeaponHolder → viewmodel` so the effects compose. When adding a new pose driver, insert a new rig transform with its own owner rather than sharing.
 
@@ -94,7 +96,7 @@ The hierarchy is `PlayerCam → AimRig → SprintRig → SlideRig → CustomizeR
 [Arms.prefab](Assets/WeaponAssets/Arms/Arms.prefab) is a blockout arm rig (primitive meshes, no colliders) nested in every weapon prefab, so arms holster with the weapon and no scene wiring is needed. [FirstPersonArms](Assets/Scripts/WeaponSystem/Runtime/FirstPersonArms.cs) anchors the shoulders in the parent `Camera`'s space and solves each arm onto the weapon's `RightHandTarget` / `LeftHandTarget` (found by name under the `Weapon` root), so clips only key where a hand is — never the arm bones. The targets' prefab poses are the idle hold (both weapons are held two-handed). The shoulder slides when a target is out of reach, so a wrist always lands on its target. To replace the blockout, swap the mesh children under the bones; bone lengths are read from the `*Forearm` / `*Hand` local z offsets.
 
 #### Weapon part animations
-One shared state machine, [WeaponParts.controller](Assets/WeaponAssets/Animation/WeaponParts.controller), animates the moving parts of every weapon. Each weapon supplies its own clips through an Animator Override Controller (`Pistol_Parts`, `Shotgun_Parts` under `<Category>/Animation/`) assigned on the prefab's `Animator` — do not duplicate the state machine per weapon.
+One shared state machine, [WeaponParts.controller](Assets/WeaponAssets/Animation/WeaponParts.controller), animates the moving parts of every weapon. Each weapon supplies its own clips through an Animator Override Controller (`Pistol_Parts`, `Shotgun_Parts`, `AR_Parts` under `<Category>/Animation/`) assigned on the prefab's `Animator` — do not duplicate the state machine per weapon.
 
 | State         | Entered when                         | Shows                                              |
 | ------------- | ------------------------------------ | -------------------------------------------------- |
@@ -113,6 +115,16 @@ One shared state machine, [WeaponParts.controller](Assets/WeaponAssets/Animation
 - Reload clips also tilt the gun by keying the weapon root itself (path `""`, position + rotation, starting and ending on the prefab hold pose). Hand targets are children of the root, so they are keyed in the tilted gun's space. `ReloadRound` keys the tilted root as a constant — a reload state that does not key the root snaps the gun back to the hold pose. Keep **Apply Root Motion** off on weapon `Animator`s, or these curves turn into root motion.
 - `ReloadEmpty` leaves on `Empty == false` (the ammo event), not on clip end, so finish the release before the last frame.
 - Weapon prefab `Animator`s need **Write Default Values On Disable** on. Holstering deactivates the weapon; without it a locked-back slide becomes the Animator's new rest pose on re-equip.
+- **AR reloads.** `Reload` is the partial reload: the left hand pulls the magazine, carries it down out of view to the hip and comes back from the gear with a fresh one. `ReloadEmpty` is the empty reload: the magazine is flicked away, a fresh one goes in and the thumb presses the bolt catch. The in-gun `M4_8/Mag` follows the hand by the same position delta (x and z negated — the model is yawed 180°) and is hidden with an `m_IsActive` curve while it is "on the body"; toggle it only while the hand is out of view. The M4 part named `Bolt` is the charging-handle mesh, animated as the reciprocating part.
+- The AR clips were generated by a script, not keyed by hand; edit them in the Animation window like any other clip.
+
+#### Weapon debris
+[WeaponDebris](Assets/Scripts/WeaponSystem/Runtime/WeaponDebris.cs) on the weapon root spawns what the weapon leaves behind. Only the AR is wired so far.
+
+- **Casings.** It subscribes to `Weapon.OnFired` and launches one casing per shot from the root's `EjectionPort` child (found by name; `casingVelocity` is in that transform's space). Casings come from a ring pool of `casingPoolSize` built in `Awake`, so firing does not allocate; the oldest casing is recycled, and the pool is destroyed with the weapon.
+- **Dropped magazine.** `DropMagazine()` is called by an **Animation Event** in `AR_ReloadEmpty.anim` — the component must sit on the same GameObject as the `Animator`. It instantiates `droppedMagazinePrefab` at the in-gun `magazine` transform's pose and destroys it after `droppedMagazineLifetime`. Move the event together with the key that hides the magazine.
+- **Debris never touches the player.** The ejection port and magwell are inside the player's capsule, so every launch calls `Physics.IgnoreCollision` against `Movement`'s colliders (a contact there would shove the debris away and ground the player mid-air). Debris also inherits the player's velocity. `Movement` is found like `WeaponMotion` does (`GetComponentInParent`, then `FindFirstObjectByType`).
+- Debris prefabs (`Casing_556`, `M4_Mag_Dropped` under `ARs/Prefabs/`) are a `Rigidbody` + one collider on layer `Ignore Raycast`, so the parkour ledge scan skips them. Hitscan (`Weapon.hitMask = ~0`) can still hit them.
 
 ## Conventions
 
