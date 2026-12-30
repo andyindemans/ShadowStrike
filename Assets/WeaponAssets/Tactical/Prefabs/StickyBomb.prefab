@@ -104,9 +104,9 @@ MonoBehaviour:
   armedLight: {fileID: 8410000000000504}
   fireMaterial: {fileID: 2100000, guid: 94394af4b8f24cd3a215b99d9f9ff3b5, type: 2}
   smokeMaterial: {fileID: 2100000, guid: b633452572dc4bf7a81f45d173c326a7, type: 2}
-  blastRadius: 8
+  blastRadius: 6
   blastDamage: 200
-  breachRadius: 1.8
+  breachRadius: 2.1
   breachDamage: 250
   blastForce: 8
   blastUpwards: 0.5
