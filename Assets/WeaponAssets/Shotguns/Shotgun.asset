@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shotgun
   displayName: Shotgun
   firingMode: 1
-  fireRate: 1.5
+  fireRate: 2
   range: 200
   baseRecoil: 1
   recoilProfile:
@@ -28,7 +28,7 @@ MonoBehaviour:
     recoveryFraction: 1
     hipCameraRecoilMultiplier: 0
     aimCameraRecoilMultiplier: 0.35
-    aimVisualRecoilMultiplier: 0.7
+    aimVisualRecoilMultiplier: 0.3
     visualPositionKick: {x: 0, y: 0, z: -0.3}
     visualRotationKick: {x: -45, y: 6, z: 3}
     visualPositionStiffness: 80
