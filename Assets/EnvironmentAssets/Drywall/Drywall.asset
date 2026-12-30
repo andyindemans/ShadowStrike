@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61a8365829764f03a51ef590d137f01b, type: 3}
+  m_Name: Drywall
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallMaterial
+  cellSize: 0.08
+  cellHealth: 40
+  damageRadius: 0.05
+  referenceDamage: 20
+  minDamageScale: 0.7
+  maxDamageScale: 1.6
+  penetrationDamageMultiplier: 0.8
+  bulletHoleRadius: 0.006
+  entrySpallRadius: 0.011
+  exitSpallRadius: 0.032
+  spallIrregularity: 0.45
+  brokenCellHoleRadius: 0.85
+  brokenCellSpallRadius: 1.4
+  maskTexelsPerMeter: 96
+  maxMaskSize: 1024
+  chunkPoolSize: 160
+  maxChunksPerHit: 14
+  maxIslandChunks: 16
+  chunkSizeRange: {x: 0.5, y: 1.1}
+  maxChunkSize: 0.45
+  chunkSpeed: 3.5
+  chunkScatter: 1.2
+  chunkSpin: 15
+  gypsumDensity: 700
+  dustMaterial: {fileID: 2100000, guid: 167535aac3a94d5aaf969393850c010d, type: 2}
+  dustColor: {r: 0.86, g: 0.85, b: 0.82, a: 0.55}
+  exitDustPerHit: 10
+  entryDustPerHit: 4
+  dustPerBrokenCell: 3
+  dustSpeed: 3.5
+  dustSizeRange: {x: 0.12, y: 0.35}
+  dustLifetimeRange: {x: 1.2, y: 2.6}
+  gritColor: {r: 0.95, g: 0.94, b: 0.9, a: 1}
+  gritPerHit: 8
+  gritSpeed: 4
+  gritSizeRange: {x: 0.006, y: 0.016}

@@ -10,7 +10,7 @@ There is no build/lint/test tooling — open the project in the Unity Editor and
 
 ## Architecture
 
-Code is split into two top-level subsystems under [Assets/Scripts/](Assets/Scripts/):
+Code is split into three top-level subsystems under [Assets/Scripts/](Assets/Scripts/):
 
 ### MovementSystem
 [Movement.cs](Assets/Scripts/MovementSystem/Movement.cs) is the player controller — it owns the Rigidbody, ground/wall detection, sprint/crouch/slide/wallrun state, and camera `Look()`. Two public hooks are read by other systems:
@@ -130,6 +130,19 @@ One shared state machine, [WeaponParts.controller](Assets/WeaponAssets/Animation
 - **Dropped magazine.** `DropMagazine()` is called by an **Animation Event** in `AR_ReloadEmpty.anim` — the component must sit on the same GameObject as the `Animator`. It instantiates `droppedMagazinePrefab` at the in-gun `magazine` transform's pose and destroys it after `droppedMagazineLifetime`. Move the event together with the key that hides the magazine.
 - **Debris never touches the player.** The ejection port and magwell are inside the player's capsule, so every launch calls `Physics.IgnoreCollision` against `Movement`'s colliders (a contact there would shove the debris away and ground the player mid-air). Debris also inherits the player's velocity. `Movement` is found like `WeaponMotion` does (`GetComponentInParent`, then `FindFirstObjectByType`).
 - Debris prefabs (`Casing_556`, `M4_Mag_Dropped` under `ARs/Prefabs/`) are a `Rigidbody` + one collider on layer `Ignore Raycast`, so the parkour ledge scan skips them. Hitscan (`Weapon.hitMask = ~0`) can still hit them.
+
+#### Penetration
+Surfaces implementing [IPenetrable](Assets/Scripts/WeaponSystem/Firing/IPenetrable.cs) do not stop rounds. `HitscanFirer` re-casts from 2 mm past the hit (up to 4 times) and `Projectile` ignores that object's colliders and keeps its pre-impact velocity (up to `maxPenetrations`); each pass scales the damage by `PenetrationDamageMultiplier`. Only drywall implements it so far.
+
+### DestructionSystem
+Destructible building materials under [Assets/Scripts/DestructionSystem/](Assets/Scripts/DestructionSystem/); authored assets live in [Assets/EnvironmentAssets/](Assets/EnvironmentAssets/). The `CreateAssetMenu` path is `ShadowStrike/Destruction/...`.
+
+#### Drywall
+- **A panel is a scaled Cube.** Add [DrywallPanel](Assets/Scripts/DestructionSystem/Runtime/DrywallPanel.cs) to a Cube whose scale is (width, height, sheet thickness, 0.0127 for ½") and give it `Drywall.mat` and the `Drywall.asset` [DrywallMaterial](Assets/Scripts/DestructionSystem/Data/DrywallMaterial.cs). The front face looks down local -z. Keep the panel's parents unscaled, and do not mark it Batching Static: the shader addresses the damage mask by object-space position.
+- **Prefabs** (`EnvironmentAssets/Drywall/Prefabs/`): `Drywall_Sheet` (one 1.2 × 2.4 m sheet) and `Drywall_StudWall` (a 4.0 × 2.7 m partition, pivot bottom-centre: two sheets on 2×4 studs at 40 cm, room faces painted, cavity faces bare paper). DevRoom has two stud walls in an L and one bare sheet ahead of the spawn.
+- **Structure.** [DrywallCellGrid](Assets/Scripts/DestructionSystem/Runtime/DrywallCellGrid.cs) (plain C#) splits the sheet into `cellSize` cells with `cellHealth`. Hit damage falls off over `damageRadius`. A cell stays up while intact cells link it to an anchored one: the `anchoredEdges`, plus every column on a stud line when `studSpacing` > 0. Unsupported islands drop out. After a break, the panel's `BoxCollider`s are rebuilt in `LateUpdate` as a rectangle cover of the intact cells, so holes are real for movement, rounds and debris.
+- **Visuals.** [DrywallDamageMask](Assets/Scripts/DestructionSystem/Runtime/DrywallDamageMask.cs) is a per-panel RGBA texture, created on the first hit (R bullet holes, G/B front/back spall craters, A broken cells). It is stamped on the CPU and uploaded at most once per frame. Each hit stamps a small through-hole, a ring on the entry face and a larger irregular crater on the exit face, sized by `sqrt(damage / referenceDamage)`. The `ShadowStrike/Drywall` surface shader clips holes with noisy edges (shadows too) and draws torn paper, exposed gypsum, crater shading from the mask gradient and dark hole rims; colours and thresholds are on `Drywall.mat`.
+- **Debris.** [DrywallFX](Assets/Scripts/DestructionSystem/Runtime/DrywallFX.cs) is created by the first damaged panel and configured from its material. It owns a dust and a grit `ParticleSystem` built in code (`Emit`, `ShadowStrike/DrywallDust`, no texture) and a ring pool of `chunkPoolSize` chunk rigidbodies with procedural shard meshes. Chunks sit on `Ignore Raycast` and ignore `Movement`'s colliders, like weapon debris. Broken cells throw chunks out of the exit side; detached islands fall as fewer, larger chunks.
 
 ## Conventions
 
