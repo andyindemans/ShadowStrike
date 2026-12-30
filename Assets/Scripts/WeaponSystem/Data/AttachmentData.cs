@@ -12,6 +12,7 @@ public enum AttachmentSlot
     Scope  = 1 << 2,
     Grip   = 1 << 3,
     Stock  = 1 << 4,
+    Rails  = 1 << 5,
 }
 
 public abstract class AttachmentData : ScriptableObject

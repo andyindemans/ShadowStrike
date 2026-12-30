@@ -5,7 +5,7 @@ public class WeaponAttachmentModels : MonoBehaviour
 {
     private static readonly AttachmentSlot[] Slots =
     {
-        AttachmentSlot.Muzzle, AttachmentSlot.Barrel, AttachmentSlot.Scope, AttachmentSlot.Grip, AttachmentSlot.Stock,
+        AttachmentSlot.Muzzle, AttachmentSlot.Barrel, AttachmentSlot.Rails, AttachmentSlot.Scope, AttachmentSlot.Grip, AttachmentSlot.Stock,
     };
 
     //Refs #=======================#

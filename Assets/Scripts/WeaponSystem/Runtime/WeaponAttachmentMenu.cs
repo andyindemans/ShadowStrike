@@ -19,7 +19,7 @@ public class WeaponAttachmentMenu : MonoBehaviour
     private const float AnchorDotSize = 8f;
 
     //Row order is front-to-back on the gun, laid out left-to-right (the customize pose swings the muzzle left).
-    private static readonly AttachmentSlot[] TopRow    = { AttachmentSlot.Muzzle, AttachmentSlot.Barrel, AttachmentSlot.Scope };
+    private static readonly AttachmentSlot[] TopRow    = { AttachmentSlot.Muzzle, AttachmentSlot.Barrel, AttachmentSlot.Rails, AttachmentSlot.Scope };
     private static readonly AttachmentSlot[] BottomRow = { AttachmentSlot.Grip, AttachmentSlot.Stock };
 
     private static readonly Color BoxColor      = new Color(0.10f, 0.10f, 0.10f, 0.85f);
