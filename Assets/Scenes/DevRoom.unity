@@ -3557,7 +3557,7 @@ MonoBehaviour:
   weaponHolder: {fileID: 809344132}
   startingLoadout:
   - {fileID: 730114203, guid: 0bdfe7424ede4e48b77cb2752335cbe7, type: 3}
-  - {fileID: 2021232440, guid: 5eea43feb65e472c969c3a71f8d21af0, type: 3}
+  - {fileID: 9184475273713731874, guid: 443108017a8afb340a240b51efabca51, type: 3}
   activeSlot: 0
   reserve: {fileID: 0}
   tacticals:
@@ -3577,7 +3577,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AmmoReserve
   startingAmmo:
   - ammo: {fileID: 11400000, guid: f4cff0b40a61b6d4082db3559f2c0672, type: 2}
-    amount: 60
+    amount: 120
   - ammo: {fileID: 11400000, guid: 72bb1dc0fc74fdb49b83c14a2b6a30f2, type: 2}
     amount: 42
   - ammo: {fileID: 11400000, guid: dbff6f58c176470ca05ad595b32ddab9, type: 2}

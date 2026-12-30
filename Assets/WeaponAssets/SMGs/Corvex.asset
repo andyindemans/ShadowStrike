@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d4a359981ce25548aec8aa409501dde, type: 3}
+  m_Name: Corvex
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  id: corvex
+  displayName: Corvex
+  firingMode: 0
+  fireRate: 11.666667
+  range: 150
+  baseRecoil: 1
+  recoilProfile:
+    verticalKick: 0.7
+    verticalKickVariance: 0.25
+    horizontalKick: 0.5
+    horizontalBias: 0
+    recoveryDelay: 0
+    recoverySpeed: 12
+    recoveryFraction: 1
+    hipCameraRecoilMultiplier: 0
+    aimCameraRecoilMultiplier: 0.35
+    aimVisualRecoilMultiplier: 0.7
+    visualPositionKick: {x: 0, y: 0, z: -0.035}
+    visualRotationKick: {x: -3.5, y: 0.8, z: 0}
+    visualPositionStiffness: 140
+    visualRotationStiffness: 160
+    visualDampingRatio: 0.6
+    visualImpulseScale: 6
+    visualSnapSpeed: 0
+    visualReturnSpeed: 0
+  hipSpread: 2
+  adsSpread: 0.35
+  magSize: 40
+  reloadDuration: 2
+  reloadMode: 0
+  reloadStartDuration: 0.5
+  reloadRoundDuration: 0.55
+  reloadEndDuration: 0.45
+  equipDuration: 0.35
+  holsterDuration: 0.25
+  aimFOV: 55
+  aimMoveSpeedMultiplier: 0.7
+  adsProfile:
+    aimPositionOffset: {x: -0.15, y: 0.094, z: 0}
+    aimRotationOffset: {x: 0, y: 0, z: 0}
+    eyeRelief: 0.15
+    adsLerpSpeed: 12
+  oneHanded: 0
+  sprintPoseProfile:
+    sprintPositionOffset: {x: 0.1, y: 0, z: 0.2}
+    sprintRotationOffset: {x: 15, y: -80, z: -25}
+    bobPositionAmplitude: {x: 0, y: 0.008, z: 0}
+    bobRotationAmplitude: {x: 3, y: 0, z: 1}
+    bobFrequency: 2.5
+    lerpSpeed: 6
+  slidePoseProfile:
+    slidePositionOffset: {x: -0.03, y: -0.02, z: -0.04}
+    slideRotationOffset: {x: 0, y: 0, z: 25}
+    tiltPivot: {x: 0.15, y: -0.2, z: 0.45}
+    lerpSpeed: 10
+  customizePoseProfile:
+    positionOffset: {x: -0.05, y: 0.04, z: 0.1}
+    rotationOffset: {x: -10, y: -50, z: -15}
+    tiltPivot: {x: 0.15, y: -0.2, z: 0.45}
+    lerpSpeed: 10
+  acceptedAmmo:
+  - {fileID: 11400000, guid: f4cff0b40a61b6d4082db3559f2c0672, type: 2}
+  defaultAmmo: {fileID: 11400000, guid: f4cff0b40a61b6d4082db3559f2c0672, type: 2}
+  motionProfile:
+    walkBobPosAmplitude: {x: 0.012, y: 0.018, z: 0.006}
+    walkBobRotAmplitude: {x: 0.5, y: 0.3, z: 0.6}
+    walkBobBaseFrequency: 0.85
+    walkBobMinSpeed: 0.5
+    walkBobNoiseFrequency: 0.7
+    walkBobVariance: 0.5
+    walkBobSmoothFrequency: 10
+    walkBobSmoothDamping: 1
+    idleBreathFrequency: 0.6
+    idleBreathAmplitude: {x: 0, y: 0.0015, z: 0}
+    idleBreathRotAmplitude: {x: 0.25, y: 0.15, z: 0}
+    idleBreathADSScale: 0.35
+    idleBreathMoveFadeSpeed: 8
+    lookSwayMaxOffset: {x: 0.018, y: 0.012, z: 0}
+    lookSwayMaxRot: {x: 2.5, y: 4, z: 1.5}
+    lookSwaySensitivity: {x: 0.0025, y: 0.0025}
+    lookSwayStiffness: 120
+    lookSwayDampingRatio: 0.85
+  viewModelPrefab: {fileID: 0}
+  animatorOverride: {fileID: 0}
+  allowedAttachmentSlots: 6
+  availableAttachments:
+  - {fileID: 11400000, guid: 890358ea4c4b0604e98991efe856b5d2, type: 2}
+  - {fileID: 11400000, guid: bbb96c2a8e29a674f80c95f24a1435a8, type: 2}
+  - {fileID: 11400000, guid: aacfb04c3cb4b67458b5eb30e29578ce, type: 2}
+  - {fileID: 11400000, guid: 153ce47f5626477fa01ae1a822b6d308, type: 2}

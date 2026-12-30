@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Corvex_Parts
+  m_Controller: {fileID: 9100000, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 4575936207125473848, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 808efb79ec3eeae40b401f7d977d5562, type: 2}
+  - m_OriginalClip: {fileID: -4561115673392803456, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: b2ce955b23eb3224e8c54429e90d6248, type: 2}
+  - m_OriginalClip: {fileID: -1560053456725094395, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 87f8463f9c385ee45a906bd5e9fe5505, type: 2}
+  - m_OriginalClip: {fileID: 8447885776634841349, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: d655febb8c8bc8c478250e8e5604cd8d, type: 2}
+  - m_OriginalClip: {fileID: 2366593664185588247, guid: 544cc754f07378a4ba75a715a670f4be, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 3b572b028b73dce468953029492a384a, type: 2}
