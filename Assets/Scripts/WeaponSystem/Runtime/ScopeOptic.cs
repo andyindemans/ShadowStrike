@@ -3,6 +3,8 @@ using UnityEngine;
 // Magnified view for a scope model. While the weapon aims, a camera on the scope's line of sight
 // renders into a texture that the Lens child's ScopeLens material shows magnified for the player's eye.
 // The camera and texture are built in code; only the Lens child (a Quad, +z = line of sight) is authored.
+// Runs after WeaponADSPose (50) so the FOV is sized from this frame's final eye position.
+[DefaultExecutionOrder(60)]
 public class ScopeOptic : MonoBehaviour
 {
     public const string LensName = "Lens";
