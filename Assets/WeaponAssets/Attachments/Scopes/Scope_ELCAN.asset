@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScopeAttachment
   id: elcan
   displayName: ELCAN
-  description:
+  description: 
   slot: 4
   damageAdd: 0
   spreadAdd: 0
@@ -26,6 +26,6 @@ MonoBehaviour:
   rangeMult: 1
   aimSpeedMult: 1
   modelPrefab: {fileID: 1547548502539076, guid: 75aeffeed5a736f46afbef3a42e93fab, type: 3}
-  overrideAimFOV: 0
+  overrideAimFOV: 1
   aimFOVOverride: 25
   scopeOverlayPrefab: {fileID: 0}

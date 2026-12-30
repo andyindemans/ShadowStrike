@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   id: ar
   displayName: M4
-  firingMode: 0
+  firingMode: 1
   fireRate: 11
   range: 300
   baseRecoil: 1
@@ -50,8 +50,8 @@ MonoBehaviour:
   aimFOV: 50
   aimMoveSpeedMultiplier: 0.5
   adsProfile:
-    aimPositionOffset: {x: -0.15, y: 0.103, z: 0}
-    aimRotationOffset: {x: 0, y: 0, z: 0}
+    aimPositionOffset: {x: -0.15, y: 0.083, z: 0}
+    aimRotationOffset: {x: -0.15, y: 0, z: 0}
     adsLerpSpeed: 12
   oneHanded: 0
   sprintPoseProfile:
@@ -95,6 +95,9 @@ MonoBehaviour:
     lookSwayDampingRatio: 0.85
   viewModelPrefab: {fileID: 0}
   animatorOverride: {fileID: 0}
-  allowedAttachmentSlots: 31
+  allowedAttachmentSlots: -1
   availableAttachments:
-  - {fileID: 11400000, guid: 35a17c0acefa498b8ed950b55812f26c, type: 2}
+  - {fileID: 11400000, guid: 839da5712ee1c684ab69eabfb57f49a0, type: 2}
+  - {fileID: 11400000, guid: 5b287b0bf05d2a243a569d11e9a30de3, type: 2}
+  - {fileID: 11400000, guid: bbb96c2a8e29a674f80c95f24a1435a8, type: 2}
+  - {fileID: 11400000, guid: 52dac3239aed0614fae08077a657396a, type: 2}

@@ -41,6 +41,10 @@ MonoBehaviour:
   adsSpread: 0.25
   magSize: 12
   reloadDuration: 1.5
+  reloadMode: 0
+  reloadStartDuration: 0.5
+  reloadRoundDuration: 0.55
+  reloadEndDuration: 0.45
   equipDuration: 0.4
   holsterDuration: 0.3
   aimFOV: 50
@@ -57,6 +61,16 @@ MonoBehaviour:
     bobRotationAmplitude: {x: 2, y: 0, z: 1}
     bobFrequency: 2.4
     lerpSpeed: 12
+  slidePoseProfile:
+    slidePositionOffset: {x: -0.03, y: -0.02, z: -0.04}
+    slideRotationOffset: {x: 0, y: 0, z: 25}
+    tiltPivot: {x: 0.15, y: -0.2, z: 0.45}
+    lerpSpeed: 10
+  customizePoseProfile:
+    positionOffset: {x: -0.05, y: 0.04, z: 0.1}
+    rotationOffset: {x: -10, y: -50, z: -15}
+    tiltPivot: {x: 0.15, y: -0.2, z: 0.45}
+    lerpSpeed: 10
   acceptedAmmo:
   - {fileID: 11400000, guid: f4cff0b40a61b6d4082db3559f2c0672, type: 2}
   defaultAmmo: {fileID: 11400000, guid: f4cff0b40a61b6d4082db3559f2c0672, type: 2}
@@ -83,4 +97,5 @@ MonoBehaviour:
   animatorOverride: {fileID: 0}
   allowedAttachmentSlots: 15
   availableAttachments:
-  - {fileID: 11400000, guid: 6306c96470e01a54b92976d161d33bac, type: 2}
+  - {fileID: 11400000, guid: bbb96c2a8e29a674f80c95f24a1435a8, type: 2}
+  - {fileID: 11400000, guid: 52dac3239aed0614fae08077a657396a, type: 2}

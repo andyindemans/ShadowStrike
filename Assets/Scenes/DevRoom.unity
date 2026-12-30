@@ -2764,6 +2764,7 @@ MonoBehaviour:
   slideExitSpeed: 1.8
   recoilPitchOffset: 0
   recoilYawOffset: 0
+  lookInputLocked: 0
   grounded: 0
   isSliding: 0
   jumping: 0
@@ -3242,8 +3243,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponAttachmentMenu
   controller: {fileID: 1923601494}
-  areaSize: {x: 240, y: 28}
-  optionHeight: 26
+  boxSize: 120
+  boxGap: 36
+  rowOffset: 210
+  layoutSlack: 12
+  screenMargin: 16
+  lineThickness: 2
+  optionsPerRow: 4
   fontSize: 15
 --- !u!1 &2004729798
 GameObject:
