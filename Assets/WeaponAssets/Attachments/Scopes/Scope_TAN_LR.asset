@@ -15,7 +15,7 @@ MonoBehaviour:
   id: 
   displayName: 
   description: 
-  slot: 0
+  slot: 4
   damageAdd: 0
   spreadAdd: 0
   recoilAdd: 0
@@ -25,7 +25,8 @@ MonoBehaviour:
   recoilMult: 1
   rangeMult: 1
   aimSpeedMult: 1
-  modelPrefab: {fileID: 0}
-  overrideAimFOV: 1
-  aimFOVOverride: 25
+  modelPrefab: {fileID: 1378609178869200, guid: 49535f27af2648646a94c1f9918737d6, type: 3}
+  overrideAimFOV: 0
+  aimFOVOverride: 15
+  eyeRelief: 0.08
   scopeOverlayPrefab: {fileID: 0}

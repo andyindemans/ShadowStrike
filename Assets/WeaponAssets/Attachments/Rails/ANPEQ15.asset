@@ -15,7 +15,7 @@ MonoBehaviour:
   id: 
   displayName: 
   description: 
-  slot: 0
+  slot: 32
   damageAdd: 0
   spreadAdd: 0
   recoilAdd: 0
@@ -25,4 +25,4 @@ MonoBehaviour:
   recoilMult: 1
   rangeMult: 1
   aimSpeedMult: 1
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 1461378829341170, guid: 0c4a58b408c72d141bb4ae5633ef3744, type: 3}

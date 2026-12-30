@@ -66,6 +66,11 @@ MonoBehaviour:
     slideRotationOffset: {x: 0, y: 0, z: 25}
     tiltPivot: {x: 0.15, y: -0.2, z: 0.45}
     lerpSpeed: 10
+  customizePoseProfile:
+    positionOffset: {x: -0.05, y: 0.04, z: 0.1}
+    rotationOffset: {x: -10, y: -50, z: -15}
+    tiltPivot: {x: 0.15, y: -0.2, z: 0.45}
+    lerpSpeed: 10
   acceptedAmmo:
   - {fileID: 11400000, guid: 72bb1dc0fc74fdb49b83c14a2b6a30f2, type: 2}
   defaultAmmo: {fileID: 11400000, guid: 72bb1dc0fc74fdb49b83c14a2b6a30f2, type: 2}
@@ -90,6 +95,10 @@ MonoBehaviour:
     lookSwayDampingRatio: 0.85
   viewModelPrefab: {fileID: 0}
   animatorOverride: {fileID: 0}
-  allowedAttachmentSlots: 31
+  allowedAttachmentSlots: -1
   availableAttachments:
   - {fileID: 11400000, guid: 5b287b0bf05d2a243a569d11e9a30de3, type: 2}
+  - {fileID: 11400000, guid: bbb96c2a8e29a674f80c95f24a1435a8, type: 2}
+  - {fileID: 11400000, guid: 37041b9c44253804180209bc85665f9b, type: 2}
+  - {fileID: 11400000, guid: 59d0a072600a48f48945893aee0f7892, type: 2}
+  - {fileID: 11400000, guid: 839da5712ee1c684ab69eabfb57f49a0, type: 2}

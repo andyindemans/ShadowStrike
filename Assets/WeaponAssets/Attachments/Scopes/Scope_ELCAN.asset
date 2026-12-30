@@ -27,5 +27,6 @@ MonoBehaviour:
   aimSpeedMult: 1
   modelPrefab: {fileID: 1547548502539076, guid: 75aeffeed5a736f46afbef3a42e93fab, type: 3}
   overrideAimFOV: 1
-  aimFOVOverride: 25
+  aimFOVOverride: 60
+  eyeRelief: 0.08
   scopeOverlayPrefab: {fileID: 0}

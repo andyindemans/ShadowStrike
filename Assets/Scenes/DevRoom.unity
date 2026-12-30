@@ -2952,6 +2952,10 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: aa000004-0000-4000-8000-000000000004
     m_ActionName: 'Weapon/Inspect[/Keyboard/t]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: aa000005-0000-4000-8000-000000000005
+    m_ActionName: 'Weapon/Customize[/Keyboard/b]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: Keyboard
   m_DefaultActionMap: Movement
@@ -2988,7 +2992,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
   weaponHolder: {fileID: 809344132}
   startingLoadout:
-  - {fileID: 1822416637, guid: 9b576c66614e40e0a3936bbf398a1ae4, type: 3}
+  - {fileID: 2021232440, guid: 5eea43feb65e472c969c3a71f8d21af0, type: 3}
   - {fileID: 730114203, guid: 0bdfe7424ede4e48b77cb2752335cbe7, type: 3}
   activeSlot: 0
   reserve: {fileID: 0}
