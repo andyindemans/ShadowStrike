@@ -29,5 +29,5 @@ MonoBehaviour:
   overrideAimFOV: 0
   aimFOVOverride: 15
   eyeRelief: 0.08
-  magnification: 8
+  magnification: 4
   scopeOverlayPrefab: {fileID: 0}

@@ -99,3 +99,4 @@ MonoBehaviour:
   availableAttachments:
   - {fileID: 11400000, guid: bbb96c2a8e29a674f80c95f24a1435a8, type: 2}
   - {fileID: 11400000, guid: 52dac3239aed0614fae08077a657396a, type: 2}
+  - {fileID: 11400000, guid: 153ce47f5626477fa01ae1a822b6d308, type: 2}

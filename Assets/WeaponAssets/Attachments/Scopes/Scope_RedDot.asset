@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScopeAttachment
   id: red_dot
   displayName: Red Dot
-  description:
+  description: 
   slot: 4
   damageAdd: 0
   spreadAdd: 0
@@ -28,6 +28,6 @@ MonoBehaviour:
   modelPrefab: {fileID: 9210000000000001, guid: d01b70cc57164405beb05d1981a64e4b, type: 3}
   overrideAimFOV: 0
   aimFOVOverride: 25
-  eyeRelief: 0.1
+  eyeRelief: 0.2
   magnification: 1
   scopeOverlayPrefab: {fileID: 0}
