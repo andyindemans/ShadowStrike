@@ -25,32 +25,20 @@ public class WeaponAttachmentModels : MonoBehaviour
     private readonly AttachmentData[] mounted = new AttachmentData[Slots.Length];
     private readonly GameObject[] models = new GameObject[Slots.Length];
     private Transform scopeAimPoint;
-    private Vector3 holdPosition;
-    private Quaternion holdRotation = Quaternion.identity;
 
     private void Awake()
     {
         if (weapon == null) weapon = GetComponentInParent<Weapon>();
-        if (weapon == null) return;
-        holdPosition = weapon.transform.localPosition;
-        holdRotation = weapon.transform.localRotation;
     }
 
-    // Eye pose for aiming through the mounted scope, in the weapon root's parent (WeaponHolder) space
-    // at the prefab hold pose. +z of the rotation is the scope's line of sight.
+    // Eye pose for aiming through the mounted scope; see Weapon.TryGetEyePose.
     public bool TryGetScopeEyePose(out Vector3 position, out Quaternion rotation)
     {
         position = default;
         rotation = Quaternion.identity;
         if (scopeAimPoint == null || mounted[ScopeIndex] is not ScopeAttachment scope) return false;
 
-        Transform root = weapon.transform;
-        Quaternion aimRotation = Quaternion.Inverse(root.rotation) * scopeAimPoint.rotation;
-        Vector3 eyePosition = root.InverseTransformPoint(scopeAimPoint.position) - aimRotation * Vector3.forward * scope.eyeRelief;
-
-        rotation = holdRotation * aimRotation;
-        position = holdPosition + holdRotation * eyePosition;
-        return true;
+        return weapon.TryGetEyePose(scopeAimPoint, scope.eyeRelief, out position, out rotation);
     }
 
     private void OnEnable()

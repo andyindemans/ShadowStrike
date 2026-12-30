@@ -52,6 +52,7 @@ MonoBehaviour:
   adsProfile:
     aimPositionOffset: {x: -0.15, y: 0.12, z: 0}
     aimRotationOffset: {x: 0, y: 0, z: 0}
+    eyeRelief: 0.2
     adsLerpSpeed: 12
   oneHanded: 0
   sprintPoseProfile:

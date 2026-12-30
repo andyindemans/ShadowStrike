@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class Weapon : MonoBehaviour
 {
+    private const float MinMuzzleToTargetDistance = 0.05f;
+
     //Config #=====================#
     public WeaponData data;
     public AmmoType currentAmmo;
@@ -36,11 +38,21 @@ public class Weapon : MonoBehaviour
     private AmmoReserve reserve;
     private bool initialized;
     private bool reloadStopRequested;
+    private Transform aimPoint;
+    private Vector3 holdPosition;
+    private Quaternion holdRotation = Quaternion.identity;
 
     public WeaponStats EffectiveStats => effectiveStats;
     public bool IsReloading { get; private set; }
     public bool IsAiming { get; private set; }
     public bool IsCustomizing { get; private set; }
+
+    private void Awake()
+    {
+        aimPoint = transform.Find(WeaponAttachmentModels.ScopeAimPointName);
+        holdPosition = transform.localPosition;
+        holdRotation = transform.localRotation;
+    }
 
     public void Initialize(AmmoReserve ammoReserve)
     {
@@ -108,10 +120,11 @@ public class Weapon : MonoBehaviour
         if (Time.time < nextFireTime) return false;
         if (magCount <= 0) return false;
 
+        Vector3 aimDirection = direction.normalized;
         var ctx = new FireContext
         {
             origin = muzzle != null ? muzzle.position : origin,
-            direction = direction.normalized,
+            direction = muzzle != null ? DirectionFromMuzzleToAimedPoint(origin, aimDirection) : aimDirection,
             stats = effectiveStats,
             ammo = currentAmmo,
             owner = transform,
@@ -124,6 +137,18 @@ public class Weapon : MonoBehaviour
         OnFired?.Invoke();
         RaiseAmmoChanged();
         return true;
+    }
+
+    // Falls back to the aim direction when the aimed point is not ahead of the muzzle (muzzle inside a wall).
+    private Vector3 DirectionFromMuzzleToAimedPoint(Vector3 aimOrigin, Vector3 aimDirection)
+    {
+        float range = effectiveStats.range;
+        Vector3 target = Physics.Raycast(aimOrigin, aimDirection, out RaycastHit hit, range, hitMask & Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+            ? hit.point
+            : aimOrigin + aimDirection * range;
+
+        Vector3 toTarget = target - muzzle.position;
+        return Vector3.Dot(toTarget, aimDirection) > MinMuzzleToTargetDistance ? toTarget.normalized : aimDirection;
     }
 
     public bool StartReload()
@@ -191,6 +216,27 @@ public class Weapon : MonoBehaviour
         if (!IsAiming) return;
         IsAiming = false;
         OnAimOut?.Invoke();
+    }
+
+    public bool TryGetIronSightEyePose(out Vector3 position, out Quaternion rotation)
+    {
+        return TryGetEyePose(aimPoint, effectiveStats.adsProfile.eyeRelief, out position, out rotation);
+    }
+
+    // Eye pose eyeRelief behind sightAimPoint, in this weapon's parent (WeaponHolder) space at the prefab
+    // hold pose, so the reload tilt still moves the sight. +z of the rotation is the line of sight.
+    public bool TryGetEyePose(Transform sightAimPoint, float eyeRelief, out Vector3 position, out Quaternion rotation)
+    {
+        position = default;
+        rotation = Quaternion.identity;
+        if (sightAimPoint == null) return false;
+
+        Quaternion aimRotation = Quaternion.Inverse(transform.rotation) * sightAimPoint.rotation;
+        Vector3 eyePosition = transform.InverseTransformPoint(sightAimPoint.position) - aimRotation * Vector3.forward * eyeRelief;
+
+        rotation = holdRotation * aimRotation;
+        position = holdPosition + holdRotation * eyePosition;
+        return true;
     }
 
     public void TriggerInspect()
