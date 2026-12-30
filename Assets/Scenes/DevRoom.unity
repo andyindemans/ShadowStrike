@@ -3556,7 +3556,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
   weaponHolder: {fileID: 809344132}
   startingLoadout:
-  - {fileID: 730114203, guid: 0bdfe7424ede4e48b77cb2752335cbe7, type: 3}
+  - {fileID: 2268673765871817503, guid: f980f2fe12bb60a46b466ab6910ef5b4, type: 3}
   - {fileID: 9184475273713731874, guid: 443108017a8afb340a240b51efabca51, type: 3}
   activeSlot: 0
   reserve: {fileID: 0}
@@ -3582,8 +3582,8 @@ MonoBehaviour:
     amount: 42
   - ammo: {fileID: 11400000, guid: dbff6f58c176470ca05ad595b32ddab9, type: 2}
     amount: 120
-  - ammo: {fileID: 0}
-    amount: 0
+  - ammo: {fileID: 11400000, guid: c1dd30bda3df8e84ab043784855c1d1a, type: 2}
+    amount: 120
   - ammo: {fileID: 0}
     amount: 0
   - ammo: {fileID: 0}

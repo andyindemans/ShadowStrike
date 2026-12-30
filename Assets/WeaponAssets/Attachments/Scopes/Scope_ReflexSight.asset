@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScopeAttachment
   id: reflex_sight
   displayName: Reflex Sight
-  description: Enclosed-emitter reflex sight with a red dot.
+  description: Closed-housing reflex sight with a wide window and a red dot.
   slot: 4
   damageAdd: 0
   spreadAdd: 0
@@ -28,6 +28,6 @@ MonoBehaviour:
   modelPrefab: {fileID: 2846026454721549654, guid: ba9ad6589782ebd489475e1d30c620cf, type: 3}
   overrideAimFOV: 0
   aimFOVOverride: 25
-  eyeRelief: 0.18
+  eyeRelief: 0.16
   magnification: 1
   scopeOverlayPrefab: {fileID: 0}
