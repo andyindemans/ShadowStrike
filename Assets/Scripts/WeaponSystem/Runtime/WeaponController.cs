@@ -8,6 +8,7 @@ public class WeaponController : MonoBehaviour
     public Movement movement;
     public PlayerInventory inventory;
     public Camera viewCamera;
+    public TacticalThrower thrower;
 
     //Behaviour #==================#
     public bool firingWhileSprintingAllowed = false;
@@ -35,6 +36,7 @@ public class WeaponController : MonoBehaviour
         if (movement == null) movement = GetComponentInParent<Movement>();
         if (inventory == null) inventory = GetComponent<PlayerInventory>();
         if (viewCamera == null && movement != null) viewCamera = movement.camera;
+        if (thrower == null) thrower = GetComponent<TacticalThrower>();
 
         weaponInput = new MovementSystem();
         weaponInput.Weapon.Enable();
@@ -47,8 +49,14 @@ public class WeaponController : MonoBehaviour
         weaponInput.Weapon.SwitchWeapon.performed += OnSwitchWeapon;
         weaponInput.Weapon.Inspect.performed   += OnInspect;
         weaponInput.Weapon.Customize.performed += OnCustomize;
+        weaponInput.Weapon.Tactical.performed  += OnTactical;
 
         if (inventory != null) inventory.OnWeaponChanged += HandleWeaponChanged;
+        if (thrower != null)
+        {
+            thrower.OnThrowStarted += HandleThrowStarted;
+            thrower.OnThrowFinished += HandleThrowFinished;
+        }
     }
 
     private void Start()
@@ -75,6 +83,11 @@ public class WeaponController : MonoBehaviour
     private void OnDestroy()
     {
         if (inventory != null) inventory.OnWeaponChanged -= HandleWeaponChanged;
+        if (thrower != null)
+        {
+            thrower.OnThrowStarted -= HandleThrowStarted;
+            thrower.OnThrowFinished -= HandleThrowFinished;
+        }
         if (weaponInput != null) weaponInput.Dispose();
     }
 
@@ -96,6 +109,7 @@ public class WeaponController : MonoBehaviour
 
     private void OnReload(InputAction.CallbackContext ctx)
     {
+        if (IsThrowing) return;
         var w = inventory != null ? inventory.Active : null;
         if (w != null) w.StartReload();
     }
@@ -123,9 +137,17 @@ public class WeaponController : MonoBehaviour
         else OpenCustomize();
     }
 
+    private void OnTactical(InputAction.CallbackContext ctx)
+    {
+        if (thrower != null) thrower.Use();
+    }
+
     //Actions #====================#
+    private bool IsThrowing => thrower != null && thrower.IsThrowing;
+
     private void TryShootOnce()
     {
+        if (IsThrowing) return;
         var w = inventory != null ? inventory.Active : null;
         if (w == null) return;
         if (movement != null && movement.isSprinting && !firingWhileSprintingAllowed) return;
@@ -138,7 +160,7 @@ public class WeaponController : MonoBehaviour
     private void ApplyAimIn()
     {
         var w = inventory != null ? inventory.Active : null;
-        if (w == null || w.IsCustomizing) return;
+        if (w == null || w.IsCustomizing || IsThrowing) return;
 
         w.StartAim();
 
@@ -174,7 +196,7 @@ public class WeaponController : MonoBehaviour
     private void OpenCustomize()
     {
         var w = inventory != null ? inventory.Active : null;
-        if (w == null || w.IsReloading) return;
+        if (w == null || w.IsReloading || IsThrowing) return;
 
         ApplyAimOut();
         if (!w.StartCustomize()) return;
@@ -209,5 +231,16 @@ public class WeaponController : MonoBehaviour
         //If aim is held through a weapon swap, re-apply to the new weapon
         if (aimHeld) ApplyAimIn();
         else ApplyAimOut();
+    }
+
+    //The left hand leaves the gun for the throw, so aim drops and comes back if still held
+    private void HandleThrowStarted()
+    {
+        ApplyAimOut();
+    }
+
+    private void HandleThrowFinished()
+    {
+        if (aimHeld) ApplyAimIn();
     }
 }

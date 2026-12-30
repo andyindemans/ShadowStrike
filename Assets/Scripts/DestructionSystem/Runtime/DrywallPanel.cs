@@ -12,10 +12,13 @@ public enum DrywallFaces
 
 // A drywall sheet on a unit Cube scaled to (width, height, thickness). Hits punch holes and craters into a damage
 // mask drawn by the ShadowStrike/Drywall shader; broken cells are cut out of the collision, and pieces that lose
-// their hold on the frame fall away. Rounds pass through (IPenetrable).
+// their hold on the frame fall away. Rounds pass through (IPenetrable); explosions breach it (IBlastable).
 [RequireComponent(typeof(MeshRenderer), typeof(BoxCollider))]
-public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable
+public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
 {
+    private const float BlastJitter = 0.35f;
+    private const float BlastChunkSpeed = 2.5f;
+
     public static readonly int DamageMaskId = Shader.PropertyToID("_DamageMask");
     public static readonly int DamageMaskTexelSizeId = Shader.PropertyToID("_DamageMask_TexelSize");
     public static readonly int PaintedFacesId = Shader.PropertyToID("_PaintedFaces");
@@ -82,11 +85,41 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable
         grid.ApplyDamage(point.x, point.y, material.damageRadius * scale, amount, material.cellHealth, brokenCells);
         if (brokenCells.Count > 0)
         {
-            BreakCells(brokenCells, false);
+            BreakCells(brokenCells, false, 1f, material.maxChunksPerHit);
             structureDirty = true;
         }
 
         fx.EmitImpact(material, hitPoint, entryNormal, hitPoint - entryNormal * size.z, shotDirection);
+    }
+
+    // The blast sphere cuts the sheet's mid-plane in a disc; damage falls off with distance to the plane and across the disc
+    public void TakeBlast(Vector3 center, float radius, float damage, Transform source)
+    {
+        if (material == null || damage <= 0f || radius <= 0f) return;
+        EnsureDamageState();
+        if (grid.IntactCount == 0) return;
+
+        Vector3 local = transform.InverseTransformPoint(center);
+        float planeDistance = Mathf.Abs(local.z) * size.z;
+        if (planeDistance >= radius) return;
+
+        Vector3 blastSideNormal = local.z < 0f ? -transform.forward : transform.forward;
+        lastShotDirection = -blastSideNormal;
+        lastExitNormal = -blastSideNormal;
+
+        Vector2 point = new Vector2((local.x + 0.5f) * size.x, (local.y + 0.5f) * size.y);
+        float planeRadius = Mathf.Sqrt(radius * radius - planeDistance * planeDistance);
+        float planeDamage = damage * (1f - planeDistance / radius);
+
+        brokenCells.Clear();
+        grid.ApplyDamage(point.x, point.y, planeRadius, planeDamage, material.cellHealth, brokenCells, BlastJitter);
+        if (brokenCells.Count == 0) return;
+
+        BreakCells(brokenCells, false, BlastChunkSpeed, material.maxChunksPerBlast);
+        structureDirty = true;
+
+        Vector3 faceCenter = transform.TransformPoint(new Vector3(Mathf.Clamp(local.x, -0.5f, 0.5f), Mathf.Clamp(local.y, -0.5f, 0.5f), 0f));
+        fx.EmitDust(material, faceCenter - blastSideNormal * 0.05f, -blastSideNormal, 1f, material.exitDustPerHit * 4, BlastChunkSpeed);
     }
 
     private void LateUpdate()
@@ -96,7 +129,7 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable
             structureDirty = false;
             brokenCells.Clear();
             grid.DetachUnsupported(brokenCells);
-            if (brokenCells.Count > 0) BreakCells(brokenCells, true);
+            if (brokenCells.Count > 0) BreakCells(brokenCells, true, 1f, material.maxIslandChunks);
             RebuildColliders();
         }
         mask?.ApplyIfDirty();
@@ -159,13 +192,12 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable
         mask.StampDisc(exitFace, point, exit, exit, irregularity);
     }
 
-    private void BreakCells(List<int> cells, bool detached)
+    private void BreakCells(List<int> cells, bool detached, float speedScale, int budget)
     {
         float cell = Mathf.Max(grid.CellWidth, grid.CellHeight);
         float holeRadius = cell * material.brokenCellHoleRadius;
         float spallRadius = cell * material.brokenCellSpallRadius;
 
-        int budget = detached ? material.maxIslandChunks : material.maxChunksPerHit;
         float chance = Mathf.Min(1f, (float)budget / cells.Count);
         float grow = Mathf.Sqrt(1f / Mathf.Max(chance, 1e-3f));
 
@@ -179,12 +211,12 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable
 
             if (Random.value > chance) continue;
             Vector3 position = CellWorldPosition(index);
-            SpawnChunk(position, grow, detached);
-            fx.EmitDust(material, position + lastExitNormal * 0.03f, detached ? Vector3.down : lastShotDirection, 0.8f, material.dustPerBrokenCell, detached ? 0.3f : 1f);
+            SpawnChunk(position, grow, detached, speedScale);
+            fx.EmitDust(material, position + lastExitNormal * 0.03f, detached ? Vector3.down : lastShotDirection, 0.8f, material.dustPerBrokenCell, detached ? 0.3f : speedScale);
         }
     }
 
-    private void SpawnChunk(Vector3 cellPosition, float grow, bool detached)
+    private void SpawnChunk(Vector3 cellPosition, float grow, bool detached, float speedScale)
     {
         float s = Random.Range(material.chunkSizeRange.x, material.chunkSizeRange.y) * grow;
         Vector3 chunkScale = new Vector3(
@@ -196,7 +228,7 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable
         Quaternion rotation = transform.rotation * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
         Vector3 velocity = detached
             ? lastShotDirection * (material.chunkSpeed * 0.15f) + Random.insideUnitSphere * (material.chunkScatter * 0.25f)
-            : lastShotDirection * (material.chunkSpeed * Random.Range(0.5f, 1.2f)) + Random.insideUnitSphere * material.chunkScatter;
+            : (lastShotDirection * (material.chunkSpeed * Random.Range(0.5f, 1.2f)) + Random.insideUnitSphere * material.chunkScatter) * speedScale;
 
         fx.SpawnChunk(material, meshRenderer.sharedMaterial, FacesVector(paintedFaces), position, rotation, chunkScale, velocity);
     }

@@ -4,7 +4,8 @@ using UnityEngine;
 // Solves both first-person arms onto the hand targets of the weapon they are nested in.
 // The targets are animated by the weapon prefab's Animator; this is the only writer of the
 // arm bone transforms. Shoulders are anchored in camera space, so the elbows bend as the
-// weapon moves under recoil, ADS and sprint poses.
+// weapon moves under recoil, ADS and sprint poses. During a tactical throw the left wrist
+// blends from the weapon's target to the TacticalThrower's hand target.
 [DefaultExecutionOrder(100)]
 public class FirstPersonArms : MonoBehaviour
 {
@@ -27,6 +28,7 @@ public class FirstPersonArms : MonoBehaviour
 
     //Refs #=======================#
     public Transform shoulderSpace;
+    public TacticalThrower thrower;
 
     //Config #=====================#
     public Arm right = new Arm { shoulderOffset = new Vector3(0.2f, -0.25f, -0.1f), elbowHint = new Vector3(0.6f, -1f, 0f) };
@@ -44,12 +46,30 @@ public class FirstPersonArms : MonoBehaviour
         Transform targetRoot = weapon != null ? weapon.transform : transform.parent;
         ResolveTarget(ref right, targetRoot, RightHandTargetName);
         ResolveTarget(ref left, targetRoot, LeftHandTargetName);
+
+        if (thrower == null) thrower = GetComponentInParent<TacticalThrower>();
+        if (thrower == null) thrower = FindAnyObjectByType<TacticalThrower>();
     }
 
     private void LateUpdate()
     {
-        Solve(right);
-        Solve(left);
+        if (right.target != null) Solve(right, right.target.position, right.target.rotation);
+        if (left.target != null) SolveLeft();
+    }
+
+    private void SolveLeft()
+    {
+        float weight = thrower != null ? thrower.LeftHandWeight : 0f;
+        if (weight <= 0f || thrower.LeftHandTarget == null)
+        {
+            Solve(left, left.target.position, left.target.rotation);
+            return;
+        }
+
+        Transform throwTarget = thrower.LeftHandTarget;
+        Solve(left,
+            Vector3.Lerp(left.target.position, throwTarget.position, weight),
+            Quaternion.Slerp(left.target.rotation, throwTarget.rotation, weight));
     }
 
     private static void ResolveTarget(ref Arm arm, Transform targetRoot, string targetName)
@@ -58,14 +78,13 @@ public class FirstPersonArms : MonoBehaviour
         if (arm.target == null && arm.upperArm != null) arm.upperArm.gameObject.SetActive(false);
     }
 
-    private void Solve(in Arm arm)
+    private void Solve(in Arm arm, Vector3 wrist, Quaternion wristRotation)
     {
-        if (arm.target == null || arm.upperArm == null || arm.forearm == null || arm.hand == null) return;
+        if (arm.upperArm == null || arm.forearm == null || arm.hand == null) return;
 
         float upperLength = arm.forearm.localPosition.z;
         float forearmLength = arm.hand.localPosition.z;
 
-        Vector3 wrist = arm.target.position;
         Vector3 shoulder = shoulderSpace.TransformPoint(arm.shoulderOffset);
         Vector3 toWrist = wrist - shoulder;
         float distance = toWrist.magnitude;
@@ -84,7 +103,7 @@ public class FirstPersonArms : MonoBehaviour
         Vector3 elbow = shoulder + direction * alongReach + bend * elbowOffset;
 
         arm.upperArm.SetPositionAndRotation(shoulder, Quaternion.LookRotation(elbow - shoulder, bend));
-        arm.forearm.rotation = Quaternion.LookRotation(wrist - elbow, arm.target.up);
-        arm.hand.rotation = arm.target.rotation;
+        arm.forearm.rotation = Quaternion.LookRotation(wrist - elbow, wristRotation * Vector3.up);
+        arm.hand.rotation = wristRotation;
     }
 }

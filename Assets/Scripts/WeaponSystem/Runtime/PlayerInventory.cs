@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerInventory : MonoBehaviour
@@ -15,13 +16,24 @@ public class PlayerInventory : MonoBehaviour
     //Ammo #=======================#
     public AmmoReserve reserve;
 
+    //Tactical (third slot) #======#
+    public List<TacticalData> tacticals = new List<TacticalData>();
+    public int activeTactical = 0;
+
     //Runtime #====================#
     private readonly Weapon[] slots = new Weapon[SLOT_COUNT];
+    private int[] tacticalCounts;
 
     //Events #=====================#
     public event Action<Weapon, Weapon> OnWeaponChanged; // (oldActive, newActive)
 
     public Weapon Active => GetSlot(activeSlot);
+
+    public TacticalData ActiveTactical =>
+        activeTactical >= 0 && activeTactical < tacticals.Count ? tacticals[activeTactical] : null;
+
+    public int TacticalCount =>
+        tacticalCounts != null && ActiveTactical != null ? tacticalCounts[activeTactical] : 0;
 
     public Weapon GetSlot(int slot)
     {
@@ -51,6 +63,25 @@ public class PlayerInventory : MonoBehaviour
         }
         //Now enable the active slot — this fires OnEnable → OnEquip / OnAmmoChanged cleanly.
         if (Active != null) Active.gameObject.SetActive(true);
+
+        tacticalCounts = new int[tacticals.Count];
+        for (int i = 0; i < tacticals.Count; i++)
+        {
+            tacticalCounts[i] = tacticals[i] != null ? tacticals[i].maxCarried : 0;
+        }
+    }
+
+    public bool TryConsumeTactical()
+    {
+        if (TacticalCount <= 0) return false;
+        tacticalCounts[activeTactical]--;
+        return true;
+    }
+
+    public void RefundTactical()
+    {
+        if (ActiveTactical == null || tacticalCounts == null) return;
+        tacticalCounts[activeTactical] = Mathf.Min(tacticalCounts[activeTactical] + 1, ActiveTactical.maxCarried);
     }
 
     public void Equip(int slot)

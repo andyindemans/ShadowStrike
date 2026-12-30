@@ -2784,6 +2784,7 @@ GameObject:
   - component: {fileID: 1923601498}
   - component: {fileID: 1923601499}
   - component: {fileID: 1923601500}
+  - component: {fileID: 1923601501}
   m_Layer: 0
   m_Name: PlayerModel
   m_TagString: PlayerModel
@@ -3174,6 +3175,24 @@ MonoBehaviour:
   - {fileID: 2021232440, guid: 5eea43feb65e472c969c3a71f8d21af0, type: 3}
   activeSlot: 0
   reserve: {fileID: 0}
+  tacticals:
+  - {fileID: 11400000, guid: 259e70fe9c2343c4b95b96f7b8d12eed, type: 2}
+  activeTactical: 0
+--- !u!114 &1923601501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923601484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92c66a7b838847d3917046c725727198, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TacticalThrower
+  inventory: {fileID: 0}
+  movement: {fileID: 0}
+  viewCamera: {fileID: 0}
 --- !u!114 &1923601496
 MonoBehaviour:
   m_ObjectHideFlags: 0

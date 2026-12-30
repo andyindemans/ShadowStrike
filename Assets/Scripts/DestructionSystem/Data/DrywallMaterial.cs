@@ -26,6 +26,7 @@ public class DrywallMaterial : ScriptableObject
     public int chunkPoolSize = 160;
     public int maxChunksPerHit = 14;
     public int maxIslandChunks = 16;
+    public int maxChunksPerBlast = 30;
     public Vector2 chunkSizeRange = new Vector2(0.5f, 1.1f);   // in cells
     public float maxChunkSize = 0.45f;               // m
     public float chunkSpeed = 3.5f;                  // m/s along the shot

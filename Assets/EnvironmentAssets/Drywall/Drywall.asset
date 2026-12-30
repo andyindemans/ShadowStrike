@@ -30,6 +30,7 @@ MonoBehaviour:
   chunkPoolSize: 160
   maxChunksPerHit: 14
   maxIslandChunks: 16
+  maxChunksPerBlast: 30
   chunkSizeRange: {x: 0.5, y: 1.1}
   maxChunkSize: 0.45
   chunkSpeed: 3.5

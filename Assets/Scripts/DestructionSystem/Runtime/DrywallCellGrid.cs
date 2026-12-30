@@ -36,6 +36,7 @@ public sealed class DrywallCellGrid
     private readonly bool[] marked;
     private readonly int[] queue;
     private readonly bool hasAnchors;
+    private readonly Random random = new Random();
 
     public int Count => broken.Length;
     public int IntactCount { get; private set; }
@@ -66,7 +67,8 @@ public sealed class DrywallCellGrid
 
     // Damages every intact cell within radius of (x, y), in metres from the bottom-left, falling off linearly
     // with the distance to the cell's nearest point, so the cell under the hit always takes the full amount.
-    public void ApplyDamage(float x, float y, float radius, float amount, float health, List<int> newlyBroken)
+    // jitter scales each cell's share by a random factor in [1 - jitter, 1 + jitter] for a ragged edge.
+    public void ApplyDamage(float x, float y, float radius, float amount, float health, List<int> newlyBroken, float jitter = 0f)
     {
         int c0 = ClampColumn((int)Math.Floor((x - radius) / CellWidth));
         int c1 = ClampColumn((int)Math.Floor((x + radius) / CellWidth));
@@ -85,7 +87,9 @@ public sealed class DrywallCellGrid
                 float distance = (float)Math.Sqrt(dx * dx + dy * dy);
                 if (distance >= radius) continue;
 
-                damage[i] += amount * (1f - distance / radius);
+                float share = amount * (1f - distance / radius);
+                if (jitter > 0f) share *= 1f + jitter * ((float)random.NextDouble() * 2f - 1f);
+                damage[i] += share;
                 if (damage[i] >= health) Break(i, newlyBroken);
             }
         }

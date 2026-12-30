@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d860962efa0443591aee6080a206260, type: 3}
+  m_Name: StickyBomb
+  m_EditorClassIdentifier: Assembly-CSharp::TacticalData
+  id: sticky_bomb
+  displayName: Sticky Bomb
+  prefab: {fileID: 8410000000000005, guid: 30cd8840c6a040b9ae4751a17a5f35e5, type: 3}
+  maxCarried: 3
+  throwRange: 5
