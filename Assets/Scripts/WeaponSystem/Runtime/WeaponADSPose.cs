@@ -2,8 +2,10 @@ using UnityEngine;
 
 // Drives an AimRig transform's local pose toward the active weapon's ADSProfile when aiming,
 // or, when a mounted scope model has an AimPoint, so the camera looks through that scope.
-// The scope lock is re-solved every frame against WeaponHolder's live recoil pose, so the
-// eye stays on the AimPoint through the kick; only the blend into the lock is smoothed.
+// Through a scope the head follows WeaponHolder's visual kick on a damped spring (part of it,
+// with lag), so the sight kicks in view and is caught again; a soft limit keeps the sight from
+// coming more than maxSightIntrusion closer than its aimed distance. Only the blend into the
+// lock is smoothed at adsLerpSpeed.
 //
 // AimRig sits between PlayerCam and WeaponHolder so this composes with WeaponRecoil
 // (which owns weaponHolder's local pose) and WeaponMotion (which owns MotionRig's
@@ -15,6 +17,12 @@ public class WeaponADSPose : MonoBehaviour
     //Refs #=======================#
     public PlayerInventory inventory;
     public Transform aimRig;
+
+    //Config #=====================#
+    public float recoilFollow = 0.85f;              // share of the visual kick the head follows through a sight
+    public float recoilFollowStiffness = 120f;
+    public float recoilFollowDampingRatio = 0.85f;
+    public float maxSightIntrusion = 0.04f;         // metres the sight may come closer than its aimed distance
 
     //Runtime #====================#
     private Vector3 restPos;
@@ -29,6 +37,10 @@ public class WeaponADSPose : MonoBehaviour
     private Vector3 holderLocalRestPos;     // WeaponHolder's own local pose without recoil
     private Quaternion holderLocalRestRot;
     private bool holderCached;
+    private Vector3 followPos;              // kick the head has followed, in WeaponHolder's rest frame
+    private Vector3 followPosVelocity;
+    private Vector3 followRotVector;        // axis * degrees
+    private Vector3 followRotVelocity;
     private Weapon modelsOwner;
     private WeaponAttachmentModels activeModels;
 
@@ -69,12 +81,15 @@ public class WeaponADSPose : MonoBehaviour
 
         Vector3 targetPos = aiming ? restPos + profile.aimPositionOffset : restPos;
         Quaternion targetRot = aiming ? restRot * Quaternion.Euler(profile.aimRotationOffset) : restRot;
-        bool scoped = TryGetScopeEyeInRig(active, out Vector3 eyePos, out Quaternion eyeRot);
+        bool scoped = TryGetScopeEye(active, out Vector3 eyePos, out Quaternion eyeRot);
 
         float t = profile.adsLerpSpeed > 0f ? 1f - Mathf.Exp(-profile.adsLerpSpeed * Time.deltaTime) : 1f;
         basePos = Vector3.Lerp(basePos, targetPos, t);
         baseRot = Quaternion.Slerp(baseRot, targetRot, t);
         scopeWeight = Mathf.Lerp(scopeWeight, aiming && scoped ? 1f : 0f, t);
+
+        GetKick(out Vector3 kickPos, out Quaternion kickRot);
+        FollowKick(kickPos, kickRot, Time.deltaTime);
 
         if (!scoped)
         {
@@ -83,13 +98,75 @@ public class WeaponADSPose : MonoBehaviour
             return;
         }
 
-        Quaternion lockedRot = Quaternion.Inverse(eyeRot);
-        Vector3 lockedPos = -(lockedRot * eyePos);
-        aimRig.localPosition = Vector3.Lerp(basePos, lockedPos, scopeWeight);
-        aimRig.localRotation = Quaternion.Slerp(baseRot, lockedRot, scopeWeight);
+        float followAngle = followRotVector.magnitude;
+        Quaternion followRot = followAngle > 1e-5f ? Quaternion.AngleAxis(followAngle, followRotVector / followAngle) : Quaternion.identity;
+        EyeInRig(followPos, followRot, eyePos, eyeRot, out Vector3 followedEyePos, out Quaternion followedEyeRot);
+
+        Quaternion lockedRot = Quaternion.Inverse(followedEyeRot);
+        Vector3 lockedPos = -(lockedRot * followedEyePos);
+        Vector3 pos = Vector3.Lerp(basePos, lockedPos, scopeWeight);
+        Quaternion rot = Quaternion.Slerp(baseRot, lockedRot, scopeWeight);
+
+        EyeInRig(kickPos, kickRot, eyePos, eyeRot, out Vector3 kickedEyePos, out _);
+        pos.z += SightIntrusionPush(-(pos + rot * kickedEyePos).z);
+
+        aimRig.localPosition = pos;
+        aimRig.localRotation = rot;
     }
 
-    private bool TryGetScopeEyeInRig(Weapon active, out Vector3 position, out Quaternion rotation)
+    private float SightIntrusionPush(float intrusion)
+    {
+        if (intrusion <= 0f) return 0f;
+        if (maxSightIntrusion <= 0f) return intrusion;
+        return intrusion - maxSightIntrusion * (float)System.Math.Tanh(intrusion / maxSightIntrusion);
+    }
+
+    private void GetKick(out Vector3 position, out Quaternion rotation)
+    {
+        position = Vector3.zero;
+        rotation = Quaternion.identity;
+        if (!holderCached) return;
+
+        Quaternion toRestFrame = Quaternion.Inverse(holderLocalRestRot);
+        rotation = toRestFrame * holder.localRotation;
+        position = toRestFrame * (holder.localPosition - holderLocalRestPos);
+    }
+
+    private void FollowKick(Vector3 kickPos, Quaternion kickRot, float dt)
+    {
+        kickRot.ToAngleAxis(out float angle, out Vector3 axis);
+        if (angle > 180f) angle -= 360f;
+        float axisLength = axis.sqrMagnitude;
+        Vector3 kickRotVector = axisLength > 0.5f && axisLength < 2f ? axis * angle : Vector3.zero;
+
+        Spring(ref followPos, ref followPosVelocity, kickPos * recoilFollow, dt);
+        Spring(ref followRotVector, ref followRotVelocity, kickRotVector * recoilFollow, dt);
+    }
+
+    private void Spring(ref Vector3 value, ref Vector3 velocity, Vector3 target, float dt)
+    {
+        float stiffness = Mathf.Max(recoilFollowStiffness, 0f);
+        float omega = Mathf.Sqrt(stiffness);
+        Vector3 accel = stiffness * (target - value) - 2f * recoilFollowDampingRatio * omega * velocity;
+        velocity += accel * dt;
+        value += velocity * dt;
+    }
+
+    private void ResetFollow()
+    {
+        followPos = Vector3.zero;
+        followPosVelocity = Vector3.zero;
+        followRotVector = Vector3.zero;
+        followRotVelocity = Vector3.zero;
+    }
+
+    private void EyeInRig(Vector3 kickPos, Quaternion kickRot, Vector3 eyePos, Quaternion eyeRot, out Vector3 position, out Quaternion rotation)
+    {
+        position = holderRestPos + holderRestRot * (kickPos + kickRot * eyePos);
+        rotation = holderRestRot * (kickRot * eyeRot);
+    }
+
+    private bool TryGetScopeEye(Weapon active, out Vector3 position, out Quaternion rotation)
     {
         position = default;
         rotation = Quaternion.identity;
@@ -99,15 +176,8 @@ public class WeaponADSPose : MonoBehaviour
         {
             modelsOwner = active;
             activeModels = active.GetComponent<WeaponAttachmentModels>();
+            ResetFollow();
         }
-        if (activeModels == null || !activeModels.TryGetScopeEyePose(out Vector3 eyePos, out Quaternion eyeRot)) return false;
-
-        Quaternion toRestFrame = Quaternion.Inverse(holderLocalRestRot);
-        Quaternion recoilRot = toRestFrame * holder.localRotation;
-        Vector3 recoilPos = toRestFrame * (holder.localPosition - holderLocalRestPos);
-
-        position = holderRestPos + holderRestRot * (recoilPos + recoilRot * eyePos);
-        rotation = holderRestRot * (recoilRot * eyeRot);
-        return true;
+        return activeModels != null && activeModels.TryGetScopeEyePose(out position, out rotation);
     }
 }
