@@ -17,6 +17,8 @@ Shader "ShadowStrike/Drywall"
         _HoleRimDarkening ("Hole Rim Darkening", Range(0, 1)) = 0.7
         _EdgeNoise ("Edge Noise", Range(0, 1)) = 0.35
         _EdgeNoiseScale ("Edge Noise Scale (1/m)", Float) = 120
+        _SideIsSurface ("Sides Use Surface", Range(0, 1)) = 0
+        _Grain ("Wood Grain", Range(0, 1)) = 0
         [NoScaleOffset] _DamageMask ("Damage Mask", 2D) = "black" {}
         [HideInInspector] _PaintedFaces ("Painted Faces", Vector) = (1, 1, 0, 0)
     }
@@ -40,6 +42,8 @@ Shader "ShadowStrike/Drywall"
         half _GypsumDarkening;
         half _HoleRimDarkening;
         half _EdgeNoise;
+        half _SideIsSurface;
+        half _Grain;
         float _CraterDepth;
         float _EdgeNoiseScale;
         float4 _PaintedFaces;
@@ -117,12 +121,16 @@ Shader "ShadowStrike/Drywall"
             surface *= 1.0 + (stipple - 0.5) * 0.08 * _PaintStipple;
             half smoothness = lerp(0.08, _PaintSmoothness, painted);
 
+            float3 along = scale.x > scale.y ? p.yxz : p;
+            float woodGrain = (ValueNoise(float3(along.x * 70.0, along.y * 2.5, along.z * 70.0)) - 0.5) * _Grain;
+            surface *= 1.0 + woodGrain * 0.5;
+
             float grain = ValueNoise(p * 420.0 + 5.1);
-            fixed3 gypsum = _GypsumColor.rgb * (0.92 + grain * 0.12);
+            fixed3 gypsum = _GypsumColor.rgb * (0.92 + grain * 0.12) * (1.0 + woodGrain * 0.3);
             gypsum *= lerp(1.0, 1.0 - _GypsumDarkening, saturate((spall - 0.5) * 2.0));
 
             float torn = smoothstep(0.34, 0.4, spallEdge) * (1.0 - smoothstep(0.47, 0.53, spallEdge));
-            float exposed = max(smoothstep(0.47, 0.53, spallEdge), side);
+            float exposed = max(smoothstep(0.47, 0.53, spallEdge), side * (1.0 - _SideIsSurface));
 
             fixed3 albedo = lerp(surface, _TornPaperColor.rgb, torn * (0.6 + 0.4 * n2));
             albedo = lerp(albedo, gypsum, exposed);

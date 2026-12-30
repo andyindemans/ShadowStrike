@@ -540,6 +540,7 @@ GameObject:
   - component: {fileID: 7320000000001003}
   - component: {fileID: 7320000000001004}
   - component: {fileID: 7320000000001005}
+  - component: {fileID: 7320000000001006}
   m_Layer: 6
   m_Name: Stud_0
   m_TagString: Untagged
@@ -640,6 +641,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000001006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000001001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3
 --- !u!1 &7320000000001101
 GameObject:
   m_ObjectHideFlags: 0
@@ -652,6 +669,7 @@ GameObject:
   - component: {fileID: 7320000000001103}
   - component: {fileID: 7320000000001104}
   - component: {fileID: 7320000000001105}
+  - component: {fileID: 7320000000001106}
   m_Layer: 6
   m_Name: Stud_1
   m_TagString: Untagged
@@ -752,6 +770,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000001106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000001101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3
 --- !u!1 &7320000000001201
 GameObject:
   m_ObjectHideFlags: 0
@@ -764,6 +798,7 @@ GameObject:
   - component: {fileID: 7320000000001203}
   - component: {fileID: 7320000000001204}
   - component: {fileID: 7320000000001205}
+  - component: {fileID: 7320000000001206}
   m_Layer: 6
   m_Name: Stud_2
   m_TagString: Untagged
@@ -864,6 +899,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000001206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000001201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3
 --- !u!1 &7320000000001301
 GameObject:
   m_ObjectHideFlags: 0
@@ -876,6 +927,7 @@ GameObject:
   - component: {fileID: 7320000000001303}
   - component: {fileID: 7320000000001304}
   - component: {fileID: 7320000000001305}
+  - component: {fileID: 7320000000001306}
   m_Layer: 6
   m_Name: Stud_3
   m_TagString: Untagged
@@ -976,6 +1028,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000001306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000001301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3
 --- !u!1 &7320000000001401
 GameObject:
   m_ObjectHideFlags: 0
@@ -988,6 +1056,7 @@ GameObject:
   - component: {fileID: 7320000000001403}
   - component: {fileID: 7320000000001404}
   - component: {fileID: 7320000000001405}
+  - component: {fileID: 7320000000001406}
   m_Layer: 6
   m_Name: Stud_4
   m_TagString: Untagged
@@ -1088,6 +1157,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000001406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000001401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3
 --- !u!1 &7320000000001501
 GameObject:
   m_ObjectHideFlags: 0
@@ -1100,6 +1185,7 @@ GameObject:
   - component: {fileID: 7320000000001503}
   - component: {fileID: 7320000000001504}
   - component: {fileID: 7320000000001505}
+  - component: {fileID: 7320000000001506}
   m_Layer: 6
   m_Name: Stud_5
   m_TagString: Untagged
@@ -1200,6 +1286,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000001506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000001501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3
 --- !u!1 &7320000000001601
 GameObject:
   m_ObjectHideFlags: 0
@@ -1212,6 +1314,7 @@ GameObject:
   - component: {fileID: 7320000000001603}
   - component: {fileID: 7320000000001604}
   - component: {fileID: 7320000000001605}
+  - component: {fileID: 7320000000001606}
   m_Layer: 6
   m_Name: Stud_6
   m_TagString: Untagged
@@ -1312,6 +1415,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000001606
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000001601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3
 --- !u!1 &7320000000001701
 GameObject:
   m_ObjectHideFlags: 0
@@ -1324,6 +1443,7 @@ GameObject:
   - component: {fileID: 7320000000001703}
   - component: {fileID: 7320000000001704}
   - component: {fileID: 7320000000001705}
+  - component: {fileID: 7320000000001706}
   m_Layer: 6
   m_Name: Stud_7
   m_TagString: Untagged
@@ -1424,6 +1544,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000001706
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000001701}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3
 --- !u!1 &7320000000001801
 GameObject:
   m_ObjectHideFlags: 0
@@ -1436,6 +1572,7 @@ GameObject:
   - component: {fileID: 7320000000001803}
   - component: {fileID: 7320000000001804}
   - component: {fileID: 7320000000001805}
+  - component: {fileID: 7320000000001806}
   m_Layer: 6
   m_Name: Stud_8
   m_TagString: Untagged
@@ -1536,6 +1673,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000001806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000001801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3
 --- !u!1 &7320000000001901
 GameObject:
   m_ObjectHideFlags: 0
@@ -1548,6 +1701,7 @@ GameObject:
   - component: {fileID: 7320000000001903}
   - component: {fileID: 7320000000001904}
   - component: {fileID: 7320000000001905}
+  - component: {fileID: 7320000000001906}
   m_Layer: 6
   m_Name: Stud_9
   m_TagString: Untagged
@@ -1648,6 +1802,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000001906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000001901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3
 --- !u!1 &7320000000002001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1660,6 +1830,7 @@ GameObject:
   - component: {fileID: 7320000000002003}
   - component: {fileID: 7320000000002004}
   - component: {fileID: 7320000000002005}
+  - component: {fileID: 7320000000002006}
   m_Layer: 6
   m_Name: Stud_10
   m_TagString: Untagged
@@ -1760,3 +1931,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7320000000002006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7320000000002001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
+  material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
+  anchoredEdges: 12
+  studSpacing: 0
+  paintedFaces: 3

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61a8365829764f03a51ef590d137f01b, type: 3}
+  m_Name: Stud_Wood
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallMaterial
+  cellSize: 0.08
+  cellHealth: 150
+  damageRadius: 0.04
+  referenceDamage: 20
+  minDamageScale: 0.7
+  maxDamageScale: 1.4
+  penetrationDamageMultiplier: 0.5
+  bulletHoleRadius: 0.005
+  entrySpallRadius: 0.007
+  exitSpallRadius: 0.016
+  spallIrregularity: 0.6
+  brokenCellHoleRadius: 0.85
+  brokenCellSpallRadius: 1.2
+  maskTexelsPerMeter: 160
+  maxMaskSize: 1024
+  chunkPoolSize: 160
+  maxChunksPerHit: 6
+  maxIslandChunks: 6
+  chunkSizeRange: {x: 0.6, y: 1}
+  maxChunkSize: 0.3
+  chunkSpeed: 2.5
+  chunkScatter: 1
+  chunkSpin: 12
+  gypsumDensity: 500
+  dustMaterial: {fileID: 2100000, guid: 167535aac3a94d5aaf969393850c010d, type: 2}
+  dustColor: {r: 0.74, g: 0.62, b: 0.45, a: 0.45}
+  exitDustPerHit: 5
+  entryDustPerHit: 2
+  dustPerBrokenCell: 3
+  dustSpeed: 2.5
+  dustSizeRange: {x: 0.06, y: 0.18}
+  dustLifetimeRange: {x: 0.8, y: 1.8}
+  gritColor: {r: 0.85, g: 0.72, b: 0.52, a: 1}
+  gritPerHit: 10
+  gritSpeed: 5
+  gritSizeRange: {x: 0.004, y: 0.012}
