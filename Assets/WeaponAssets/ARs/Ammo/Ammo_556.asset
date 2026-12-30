@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AmmoType
   id: 556
   displayName: 5.56
-  baseDamage: 22
+  baseDamage: 35
   muzzleVelocity: 80
   gravityMultiplier: 1
   projectilePrefab: {fileID: 0}

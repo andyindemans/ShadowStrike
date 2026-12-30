@@ -82,7 +82,7 @@ public class Enemy : MonoBehaviour
             return;
         }
 
-        health -= amount * part.damageMultiplier;
+        health = part.instantKill ? 0f : health - amount * part.damageMultiplier;
         if (health <= 0f) Die(part, push, hitPoint);
     }
 

@@ -572,6 +572,7 @@ MonoBehaviour:
   enemy: {fileID: 8510000000000003}
   connectedTo: {fileID: 8510000000000204}
   damageMultiplier: 2
+  instantKill: 1
   twistAxis: {x: 1, y: 0, z: 0}
   swingAxis: {x: 0, y: 0, z: 1}
   lowTwistLimit: -40

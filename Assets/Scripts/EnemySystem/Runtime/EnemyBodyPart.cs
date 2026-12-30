@@ -11,6 +11,7 @@ public class EnemyBodyPart : MonoBehaviour, IDamageable
 
     //Config #=====================#
     public float damageMultiplier = 1f;
+    public bool instantKill;
     public Vector3 twistAxis = Vector3.right;        // this part's space
     public Vector3 swingAxis = Vector3.forward;
     public float lowTwistLimit = -20f;               // degrees; positive twist swings the part forward
