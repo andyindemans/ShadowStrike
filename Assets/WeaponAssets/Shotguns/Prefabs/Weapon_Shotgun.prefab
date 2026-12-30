@@ -302,6 +302,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponAttachmentModels
   weapon: {fileID: 0}
+  ironSights:
+  - {fileID: 0}
+  hideSightsWithScope: 0
 --- !u!1 &349089469186203806
 GameObject:
   m_ObjectHideFlags: 0
