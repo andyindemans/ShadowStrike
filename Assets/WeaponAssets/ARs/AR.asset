@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   id: ar
   displayName: M4
-  firingMode: 1
+  firingMode: 0
   fireRate: 11
   range: 300
   baseRecoil: 1
