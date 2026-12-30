@@ -99,14 +99,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c85c791c9ebb428cb3d84260f2c6c4db, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StickyBomb
   armedLight: {fileID: 8410000000000504}
   fireMaterial: {fileID: 2100000, guid: 94394af4b8f24cd3a215b99d9f9ff3b5, type: 2}
   smokeMaterial: {fileID: 2100000, guid: b633452572dc4bf7a81f45d173c326a7, type: 2}
-  blastRadius: 4
+  blastRadius: 8
   blastDamage: 200
-  breachRadius: 0.9
+  breachRadius: 1.8
   breachDamage: 250
   blastForce: 8
   blastUpwards: 0.5
