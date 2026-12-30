@@ -113,6 +113,10 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponAttachmentModels
   weapon: {fileID: 0}
+  ironSights:
+  - {fileID: 1872818012041132}
+  - {fileID: 1887184930575644}
+  hideSightsWithScope: 1
 --- !u!95 &730114205
 Animator:
   serializedVersion: 7
@@ -302,6 +306,16 @@ Transform:
 --- !u!4 &4588563337150146 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4588562875536958, guid: 689946d975a0e55449b1e7ae41933e73, type: 3}
+  m_PrefabInstance: {fileID: 730114300}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1872818012041132 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1872817399433040, guid: 689946d975a0e55449b1e7ae41933e73, type: 3}
+  m_PrefabInstance: {fileID: 730114300}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1887184930575644 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1887184217783776, guid: 689946d975a0e55449b1e7ae41933e73, type: 3}
   m_PrefabInstance: {fileID: 730114300}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5736857306067282937

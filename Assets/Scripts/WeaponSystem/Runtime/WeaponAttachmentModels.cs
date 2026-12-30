@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// Mounts the model of every equipped attachment on the weapon's AttachPoint_<Slot> child.
+// Mounts the model of every equipped attachment on the weapon's AttachPoint_<Slot> child,
+// and optionally hides the gun model's iron sights while a scope is equipped.
 public class WeaponAttachmentModels : MonoBehaviour
 {
     private static readonly AttachmentSlot[] Slots =
@@ -10,6 +12,10 @@ public class WeaponAttachmentModels : MonoBehaviour
 
     //Refs #=======================#
     public Weapon weapon;
+    public List<GameObject> ironSights = new List<GameObject>();
+
+    //Config #=====================#
+    public bool hideSightsWithScope;
 
     //Runtime #====================#
     private readonly AttachmentData[] mounted = new AttachmentData[Slots.Length];
@@ -52,6 +58,17 @@ public class WeaponAttachmentModels : MonoBehaviour
 
             Transform anchor = weapon.transform.Find(WeaponAttachmentMenu.AnchorPrefix + Slots[i]);
             if (anchor != null) models[i] = Instantiate(equipped.modelPrefab, anchor, false);
+        }
+
+        SyncIronSights();
+    }
+
+    private void SyncIronSights()
+    {
+        bool hidden = hideSightsWithScope && weapon.GetAttachment(AttachmentSlot.Scope) != null;
+        for (int i = 0; i < ironSights.Count; i++)
+        {
+            if (ironSights[i] != null) ironSights[i].SetActive(!hidden);
         }
     }
 }
