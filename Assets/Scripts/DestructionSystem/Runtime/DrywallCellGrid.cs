@@ -65,6 +65,17 @@ public sealed class DrywallCellGrid
     public float CenterX(int index) => (index % Columns + 0.5f) * CellWidth;
     public float CenterY(int index) => (index / Columns + 0.5f) * CellHeight;
 
+    // True when a 4-neighbour inside the panel is intact, i.e. the cell lies on the rim of a hole
+    public bool HasIntactNeighbour(int index)
+    {
+        int column = index % Columns;
+        int row = index / Columns;
+        return (column > 0 && !broken[index - 1])
+            || (column < Columns - 1 && !broken[index + 1])
+            || (row > 0 && !broken[index - Columns])
+            || (row < Rows - 1 && !broken[index + Columns]);
+    }
+
     // Damages every intact cell within radius of (x, y), in metres from the bottom-left, falling off linearly
     // with the distance to the cell's nearest point, so the cell under the hit always takes the full amount.
     // jitter scales each cell's share by a random factor in [1 - jitter, 1 + jitter] for a ragged edge.

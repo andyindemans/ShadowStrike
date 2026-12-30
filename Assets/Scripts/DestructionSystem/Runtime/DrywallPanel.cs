@@ -54,8 +54,13 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
     {
         meshRenderer = GetComponent<MeshRenderer>();
         GetComponents(colliders);
+        Vector3 scale = transform.lossyScale;
+        size = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
         block = new MaterialPropertyBlock();
         PushProperties();
+
+        //Build the debris pool at load, not in the frame of the first hit
+        if (material != null) fx = DrywallFX.For(material);
     }
 
     private void OnDestroy()
@@ -96,19 +101,24 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
     public void TakeBlast(Vector3 center, float radius, float damage, Transform source)
     {
         if (material == null || damage <= 0f || radius <= 0f) return;
-        EnsureDamageState();
-        if (grid.IntactCount == 0) return;
 
         Vector3 local = transform.InverseTransformPoint(center);
         float planeDistance = Mathf.Abs(local.z) * size.z;
         if (planeDistance >= radius) return;
+
+        float planeRadius = Mathf.Sqrt(radius * radius - planeDistance * planeDistance);
+        float outsideX = Mathf.Max(Mathf.Abs(local.x) - 0.5f, 0f) * size.x;
+        float outsideY = Mathf.Max(Mathf.Abs(local.y) - 0.5f, 0f) * size.y;
+        if (outsideX * outsideX + outsideY * outsideY >= planeRadius * planeRadius) return;
+
+        EnsureDamageState();
+        if (grid.IntactCount == 0) return;
 
         Vector3 blastSideNormal = local.z < 0f ? -transform.forward : transform.forward;
         lastShotDirection = -blastSideNormal;
         lastExitNormal = -blastSideNormal;
 
         Vector2 point = new Vector2((local.x + 0.5f) * size.x, (local.y + 0.5f) * size.y);
-        float planeRadius = Mathf.Sqrt(radius * radius - planeDistance * planeDistance);
         float planeDamage = damage * (1f - planeDistance / radius);
 
         brokenCells.Clear();
@@ -139,8 +149,6 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
     {
         if (grid != null) return;
 
-        Vector3 scale = transform.lossyScale;
-        size = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
         grid = new DrywallCellGrid(size.x, size.y, material.cellSize, anchoredEdges, studSpacing);
         mask = new DrywallDamageMask(new Vector2(size.x, size.y), material.maskTexelsPerMeter, material.maxMaskSize);
         fx = DrywallFX.For(material);
@@ -201,13 +209,24 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
         float chance = Mathf.Min(1f, (float)budget / cells.Count);
         float grow = Mathf.Sqrt(1f / Mathf.Max(chance, 1e-3f));
 
+        Vector2 halfCell = new Vector2(grid.CellWidth * 0.5f, grid.CellHeight * 0.5f);
+
         for (int k = 0; k < cells.Count; k++)
         {
             int index = cells[k];
             Vector2 center = new Vector2(grid.CenterX(index), grid.CenterY(index));
-            mask.StampDisc(DrywallMaskChannel.Removed, center, holeRadius, cell * 0.4f, material.spallIrregularity * 0.4f);
-            mask.StampDisc(DrywallMaskChannel.FrontSpall, center, spallRadius, cell * 0.6f, material.spallIrregularity);
-            mask.StampDisc(DrywallMaskChannel.BackSpall, center, spallRadius, cell * 0.6f, material.spallIrregularity);
+
+            //Only the rim of a hole shows its outline and crumbled edge; cells inside it are clipped anyway
+            if (grid.HasIntactNeighbour(index))
+            {
+                mask.StampDisc(DrywallMaskChannel.Removed, center, holeRadius, cell * 0.4f, material.spallIrregularity * 0.4f);
+                mask.StampDisc(DrywallMaskChannel.FrontSpall, center, spallRadius, cell * 0.6f, material.spallIrregularity);
+                mask.StampDisc(DrywallMaskChannel.BackSpall, center, spallRadius, cell * 0.6f, material.spallIrregularity);
+            }
+            else
+            {
+                mask.FillCell(DrywallMaskChannel.Removed, center - halfCell, center + halfCell);
+            }
 
             if (Random.value > chance) continue;
             Vector3 position = CellWorldPosition(index);

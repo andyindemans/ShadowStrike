@@ -67,6 +67,13 @@ public class TacticalThrower : MonoBehaviour
         }
     }
 
+    //Build the explosion effects at load, not in the frame of the first detonation
+    private void Start()
+    {
+        TacticalData data = inventory != null ? inventory.ActiveTactical : null;
+        if (data != null && data.prefab != null) ExplosionFX.For(data.prefab.fireMaterial, data.prefab.smokeMaterial);
+    }
+
     private void OnDisable()
     {
         if (held != null)
