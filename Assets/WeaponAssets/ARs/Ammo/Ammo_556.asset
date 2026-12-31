@@ -20,7 +20,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 0}
   pelletsPerShot: 1
   tracer:
-    color: {r: 1, g: 0.42, b: 0.1, a: 1}
+    color: {r: 1, g: 0.8509804, b: 0.5019608, a: 1}
     width: 0.025
     length: 5
     speed: 300

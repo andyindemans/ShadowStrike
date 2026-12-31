@@ -48,7 +48,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   ragdoll: {fileID: 8510000000000004}
-  maxHealth: 100
+  maxHealth: 200
   moveSpeed: 3.5
   acceleration: 12
   turnSpeed: 360
@@ -122,6 +122,11 @@ MonoBehaviour:
   minFlinchWeight: 0.45
   fullFlinchDamage: 50
   hitSideWidth: 0.15
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 201
+  groundProbe: 0.4
+  groundSmoothing: 15
 --- !u!1001 &200707954820399618
 PrefabInstance:
   m_ObjectHideFlags: 0
