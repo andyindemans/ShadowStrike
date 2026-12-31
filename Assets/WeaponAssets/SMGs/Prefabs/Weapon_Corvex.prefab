@@ -3629,6 +3629,7 @@ GameObject:
   - component: {fileID: 7348350550536034720}
   - component: {fileID: 9170334271153286405}
   - component: {fileID: 7947259745960276177}
+  - component: {fileID: 1211256577177449391}
   m_Layer: 0
   m_Name: Weapon_Corvex
   m_TagString: Untagged
@@ -3736,7 +3737,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponViewModel
   weapon: {fileID: 9184475273713731874}
   animator: {fileID: 7348350550536034720}
-  muzzleFlash: {fileID: 0}
 --- !u!114 &7947259745960276177
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3762,6 +3762,24 @@ MonoBehaviour:
   magazineTossVelocity: {x: -0.8, y: -0.6, z: 0.4}
   magazineSpin: 6
   droppedMagazineLifetime: 30
+--- !u!114 &1211256577177449391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2614288514762566108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d06e393053e7442ac2f7d808aad1b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponMuzzleFX
+  weapon: {fileID: 9184475273713731874}
+  attachmentModels: {fileID: 8416742302258728446}
+  flashPrefab: {fileID: 3826035261369315338, guid: 29d3af5ead76fc24da0211a981dd750a, type: 3}
+  flashScale: 0.75
+  aimFlashScale: 0.6
+  tracerMaterial: {fileID: 2100000, guid: 84efa7e0e0b875b428d76a775bc8cb60, type: 2}
 --- !u!1 &2705104117843377949
 GameObject:
   m_ObjectHideFlags: 0

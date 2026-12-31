@@ -14,6 +14,9 @@ public class AmmoType : ScriptableObject
     public Projectile projectilePrefab;    // null ⇒ hitscan-only
     [Min(1)] public int pelletsPerShot = 1; // 1 = single bullet, >1 = shotgun-style scatter
 
+    //Visuals #====================#
+    public TracerProfile tracer = TracerProfile.Default;
+
     //Reserve #====================#
     public int reserveCap = 120;
 }

@@ -19,4 +19,10 @@ MonoBehaviour:
   gravityMultiplier: 1
   projectilePrefab: {fileID: 5234839314687764065, guid: 144c9ba6fb119b9489eae1e7113bbebe, type: 3}
   pelletsPerShot: 8
+  tracer:
+    color: {r: 1, g: 0.85, b: 0.5, a: 1}
+    width: 0.016
+    length: 2
+    speed: 120
+    fadeTime: 0.08
   reserveCap: 42

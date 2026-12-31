@@ -19,6 +19,8 @@ public class Weapon : MonoBehaviour
 
     //Events (animation + UI hooks) #==========#
     public event Action OnFired;
+    public event Action<Vector3, Vector3> OnBulletPath;       // hitscan: (muzzle, where the round stopped)
+    public event Action<Projectile> OnProjectileLaunched;     // one per pellet
     public event Action OnReloadStart;
     public event Action OnReloadRound;                // per-round reload: a round starts going in
     public event Action OnReloadEnding;               // per-round reload: last round is in, returning to the hold
@@ -102,9 +104,9 @@ public class Weapon : MonoBehaviour
     {
         switch (data.firingMode)
         {
-            case FiringMode.Projectile: return new ProjectileFirer();
+            case FiringMode.Projectile: return new ProjectileFirer(projectile => OnProjectileLaunched?.Invoke(projectile));
             case FiringMode.Hitscan:
-            default: return new HitscanFirer(hitMask, impactEffect);
+            default: return new HitscanFirer(hitMask, impactEffect, (from, to) => OnBulletPath?.Invoke(from, to));
         }
     }
 

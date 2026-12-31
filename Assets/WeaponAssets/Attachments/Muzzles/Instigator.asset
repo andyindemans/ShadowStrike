@@ -27,4 +27,4 @@ MonoBehaviour:
   rangeMult: 1.25
   aimSpeedMult: 0.92
   modelPrefab: {fileID: 4028098618883177151, guid: 9b3831d691a5f704487dbefcd3536228, type: 3}
-  muzzleFlashPrefab: {fileID: 0}
+  muzzleFlashPrefab: {fileID: 6371435399766275702, guid: a5b828bb6cdf3f944b815d3493f582d4, type: 3}

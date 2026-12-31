@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -19,6 +20,9 @@ public class Projectile : MonoBehaviour
     private bool launched;
     private Vector3 lastVelocity;
     private int penetrations;
+
+    //Events #=====================#
+    public event Action<Projectile, Vector3> OnStopped;     // final hit point; not raised when lifetime runs out
 
     private void Awake()
     {
@@ -63,6 +67,7 @@ public class Projectile : MonoBehaviour
         }
 
         if (TryPenetrate(collision.collider)) return;
+        OnStopped?.Invoke(this, point);
         Destroy(gameObject);
     }
 

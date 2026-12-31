@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Mounts the model of every equipped attachment on the weapon's AttachPoint_<Slot> child,
 // optionally hides the gun model's iron sights while a scope is equipped, and reports
-// where the eye goes to look through the mounted scope.
+// where the eye goes to look through the mounted scope and where shots leave the mounted muzzle device.
 public class WeaponAttachmentModels : MonoBehaviour
 {
     public const string ScopeAimPointName = "AimPoint";
@@ -13,6 +13,7 @@ public class WeaponAttachmentModels : MonoBehaviour
         AttachmentSlot.Muzzle, AttachmentSlot.Barrel, AttachmentSlot.Rails, AttachmentSlot.Scope, AttachmentSlot.Grip, AttachmentSlot.Stock,
     };
     private static readonly int ScopeIndex = System.Array.IndexOf(Slots, AttachmentSlot.Scope);
+    private static readonly int MuzzleIndex = System.Array.IndexOf(Slots, AttachmentSlot.Muzzle);
 
     //Refs #=======================#
     public Weapon weapon;
@@ -25,6 +26,8 @@ public class WeaponAttachmentModels : MonoBehaviour
     private readonly AttachmentData[] mounted = new AttachmentData[Slots.Length];
     private readonly GameObject[] models = new GameObject[Slots.Length];
     private Transform scopeAimPoint;
+
+    public Transform MuzzleTip { get; private set; }    // null without a muzzle device model
 
     private void Awake()
     {
@@ -75,9 +78,14 @@ public class WeaponAttachmentModels : MonoBehaviour
             if (anchor != null) models[i] = Instantiate(equipped.modelPrefab, anchor, false);
         }
 
-        GameObject scopeModel = models[ScopeIndex];
-        scopeAimPoint = scopeModel != null ? scopeModel.transform.Find(ScopeAimPointName) : null;
+        scopeAimPoint = FindInModel(ScopeIndex, ScopeAimPointName);
+        MuzzleTip = FindInModel(MuzzleIndex, WeaponMuzzleFX.MuzzleTipName);
         SyncIronSights();
+    }
+
+    private Transform FindInModel(int slotIndex, string childName)
+    {
+        return models[slotIndex] != null ? models[slotIndex].transform.Find(childName) : null;
     }
 
     private void SyncIronSights()

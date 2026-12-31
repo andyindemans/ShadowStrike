@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 730114205}
   - component: {fileID: 730114206}
   - component: {fileID: 730114207}
+  - component: {fileID: 6980114032465687377}
   m_Layer: 0
   m_Name: Weapon_AR
   m_TagString: Untagged
@@ -122,7 +123,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponViewModel
   weapon: {fileID: 730114203}
   animator: {fileID: 730114205}
-  muzzleFlash: {fileID: 0}
 --- !u!114 &730114207
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -148,6 +148,24 @@ MonoBehaviour:
   magazineTossVelocity: {x: -0.8, y: -0.6, z: 0.4}
   magazineSpin: 6
   droppedMagazineLifetime: 30
+--- !u!114 &6980114032465687377
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 730114201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d06e393053e7442ac2f7d808aad1b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponMuzzleFX
+  weapon: {fileID: 730114203}
+  attachmentModels: {fileID: 730114204}
+  flashPrefab: {fileID: 3826035261369315338, guid: 29d3af5ead76fc24da0211a981dd750a, type: 3}
+  flashScale: 1
+  aimFlashScale: 0.6
+  tracerMaterial: {fileID: 2100000, guid: 84efa7e0e0b875b428d76a775bc8cb60, type: 2}
 --- !u!1 &730114210
 GameObject:
   m_ObjectHideFlags: 0

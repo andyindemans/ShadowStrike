@@ -1,7 +1,16 @@
+using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class ProjectileFirer : IFirer
 {
+    private readonly Action<Projectile> onLaunched;
+
+    public ProjectileFirer(Action<Projectile> onLaunched)
+    {
+        this.onLaunched = onLaunched;
+    }
+
     public void Fire(in FireContext ctx)
     {
         if (ctx.ammo == null || ctx.ammo.projectilePrefab == null) return;
@@ -23,6 +32,7 @@ public class ProjectileFirer : IFirer
                 ctx.stats.damage,
                 ctx.ammo.gravityMultiplier,
                 ctx.owner);
+            onLaunched(p);
         }
     }
 }

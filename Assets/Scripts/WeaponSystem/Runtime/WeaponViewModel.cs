@@ -22,9 +22,6 @@ public class WeaponViewModel : MonoBehaviour
     public Weapon weapon;
     public Animator animator;
 
-    //Optional VFX #===============#
-    public ParticleSystem muzzleFlash;
-
     private bool CanAnimate => animator != null && animator.isActiveAndEnabled;
 
     private void Reset()
@@ -88,7 +85,6 @@ public class WeaponViewModel : MonoBehaviour
     private void HandleFired()
     {
         if (CanAnimate) animator.SetTrigger(ParamFire);
-        if (muzzleFlash != null) muzzleFlash.Play();
     }
     private void HandleReloadStart()
     {

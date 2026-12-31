@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2482831046325761525}
   - component: {fileID: 6366202433668022666}
   - component: {fileID: 961690739673900032}
+  - component: {fileID: 3379131070255823302}
   m_Layer: 0
   m_Name: Weapon_Pistol
   m_TagString: Untagged
@@ -102,7 +103,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponViewModel
   weapon: {fileID: 1822416637}
   animator: {fileID: 2482831046325761525}
-  muzzleFlash: {fileID: 0}
 --- !u!114 &961690739673900032
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118,6 +118,24 @@ MonoBehaviour:
   weapon: {fileID: 0}
   ironSights: []
   hideSightsWithScope: 0
+--- !u!114 &3379131070255823302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1822416635}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d06e393053e7442ac2f7d808aad1b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponMuzzleFX
+  weapon: {fileID: 1822416637}
+  attachmentModels: {fileID: 961690739673900032}
+  flashPrefab: {fileID: 3826035261369315338, guid: 29d3af5ead76fc24da0211a981dd750a, type: 3}
+  flashScale: 0.7
+  aimFlashScale: 0.6
+  tracerMaterial: {fileID: 2100000, guid: 84efa7e0e0b875b428d76a775bc8cb60, type: 2}
 --- !u!1 &2113937620
 GameObject:
   m_ObjectHideFlags: 0

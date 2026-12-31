@@ -137,6 +137,7 @@ public class ScopeOptic : MonoBehaviour
         cameraObject.transform.SetPositionAndRotation(lens.transform.position, lens.transform.rotation);
         scopeCamera.targetTexture = view;
         scopeCamera.nearClipPlane = nearClip;
+        scopeCamera.cullingMask &= ~LayerMask.GetMask("TransparentFX");   // the muzzle flash would fill the picture
         scopeCamera.aspect = 1f;
         scopeCamera.depth = viewCamera.depth - 1f;
         scopeCamera.enabled = false;

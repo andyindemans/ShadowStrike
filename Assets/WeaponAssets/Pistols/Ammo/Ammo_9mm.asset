@@ -18,4 +18,11 @@ MonoBehaviour:
   muzzleVelocity: 80
   gravityMultiplier: 1
   projectilePrefab: {fileID: 0}
+  pelletsPerShot: 1
+  tracer:
+    color: {r: 1, g: 0.62, b: 0.18, a: 1}
+    width: 0.022
+    length: 3
+    speed: 200
+    fadeTime: 0.15
   reserveCap: 120
