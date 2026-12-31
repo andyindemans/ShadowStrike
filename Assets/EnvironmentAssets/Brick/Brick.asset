@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cb22585c30ecc34d9ce6148d37640e9, type: 3}
+  m_Name: Brick
+  m_EditorClassIdentifier: Assembly-CSharp::BrickMaterial
+  brickHealth: 120
+  concreteStrength: 1.6
+  looseRatio: 0.68
+  damageJitter: 0.25
+  crushRatio: 1.5
+  snapRatio: 1.3
+  snapChance: 0.35
+  settleDelay: 0.1
+  settleInterval: 0.06
+  settleChance: 0.7
+  looseDropChance: 0.15
+  looseDropTime: {x: 0.25, y: 1.6}
+  looseOffset: 0.02
+  looseAngle: 7
+  scorchScale: 1.05
+  debrisPoolSize: 480
+  maxLaunchesPerFrame: 24
+  maxClumpBricks: 6
+  launchSpeed: 6.5
+  spreadSpeed: 2.5
+  launchScatter: 1.2
+  launchSpin: 9
+  brickDensity: 1900
+  concreteDensity: 2300
+  maxFragmentsPerBlast: 28
+  fragmentSizeRange: {x: 0.025, y: 0.075}
+  dustMaterial: {fileID: 2100000, guid: 167535aac3a94d5aaf969393850c010d, type: 2}
+  dustColor: {r: 0.66, g: 0.5, b: 0.42, a: 0.7}
+  dustPerBlast: 120
+  dustPerFall: 2
+  dustSpeed: 4.5
+  dustSizeRange: {x: 0.4, y: 1.2}
+  dustLifetimeRange: {x: 1.8, y: 4.2}
+  gritColor: {r: 0.55, g: 0.3, b: 0.22, a: 1}
+  gritPerBlast: 140
+  gritSpeed: 7
+  gritSizeRange: {x: 0.006, y: 0.02}

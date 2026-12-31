@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Brick
+  m_Shader: {fileID: 4800000, guid: 1ff045d95b2b7e8469316d7c95389e63, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: dce40e0bb3033944b934dd59c5928cfa, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CoreBump:
+        m_Texture: {fileID: 2800000, guid: 31db5f26f3c8d10499a45bb03675e55d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CoreTex:
+        m_Texture: {fileID: 2800000, guid: 4b4b7c6a9d0055d4db93d60c7116822a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 4b3b1a4e2ef52a7408c1fb3297dee7a2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 2800000, guid: beb8237e1f91cbf43bcfb4f711b166d6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1
+    - _JointMortar: 0.7
+    - _Soot: 0
+    - _SootStrength: 0.85
+    - _TintBoost: 1.3
+    m_Colors:
+    - _CoreColor: {r: 1, g: 1, b: 1, a: 1}
+    - _MortarColor: {r: 0.62, g: 0.59, b: 0.53999996, a: 1}
+    - _SootColor: {r: 0.035, g: 0.032, b: 0.03, a: 1}
+    - _TintDark: {r: 0.6, g: 0.54999995, b: 0.56, a: 1}
+    - _TintLight: {r: 1, g: 0.9, b: 0.82, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -6,7 +6,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class StickyBomb : MonoBehaviour
 {
-    private static readonly Collider[] overlap = new Collider[256];
+    private static readonly Collider[] overlap = new Collider[2048];
     private static readonly HashSet<Component> touched = new HashSet<Component>();
 
     //Refs #=======================#
