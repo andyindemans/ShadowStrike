@@ -120,6 +120,7 @@ public class Weapon : MonoBehaviour
         if (Time.time < nextFireTime) return false;
         if (magCount <= 0) return false;
 
+        Physics.SyncTransforms();   // animated hitboxes otherwise trail what is drawn by up to a physics step
         Vector3 aimDirection = direction.normalized;
         var ctx = new FireContext
         {
