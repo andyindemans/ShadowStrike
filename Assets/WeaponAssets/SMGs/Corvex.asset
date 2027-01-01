@@ -20,17 +20,17 @@ MonoBehaviour:
   baseRecoil: 1
   recoilProfile:
     verticalKick: 0.7
-    verticalKickVariance: 0.25
+    verticalKickVariance: 0.35
     horizontalKick: 0.5
-    horizontalBias: 0
+    horizontalBias: 0.3
     recoveryDelay: 0
     recoverySpeed: 12
-    recoveryFraction: 1
-    hipCameraRecoilMultiplier: 0
-    aimCameraRecoilMultiplier: 0.35
-    aimVisualRecoilMultiplier: 0.7
-    visualPositionKick: {x: 0, y: 0, z: -0.035}
-    visualRotationKick: {x: -3.5, y: 0.8, z: 0}
+    recoveryFraction: 0.777
+    hipCameraRecoilMultiplier: 0.204
+    aimCameraRecoilMultiplier: 0.433
+    aimVisualRecoilMultiplier: 0.745
+    visualPositionKick: {x: 0.01, y: -0.015, z: -0.035}
+    visualRotationKick: {x: -4.3, y: 1, z: 0}
     visualPositionStiffness: 140
     visualRotationStiffness: 160
     visualDampingRatio: 0.6
