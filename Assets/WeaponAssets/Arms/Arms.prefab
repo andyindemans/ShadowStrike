@@ -95,8 +95,8 @@ MonoBehaviour:
     - {fileID: 6650270180408753906}
     mesh: {fileID: 7896116328377700713}
     target: {fileID: 0}
-    shoulderOffset: {x: -0.2, y: -0.25, z: -0.22}
-    elbowHint: {x: -0.6, y: -1, z: 0}
+    shoulderOffset: {x: -0.2, y: -0.25, z: -0.1}
+    elbowHint: {x: -1, y: -0.3, z: 0}
   twistShare: 0.55
   rightGrip: {fileID: 0}
   leftHold: {fileID: 0}

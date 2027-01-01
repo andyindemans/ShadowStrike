@@ -5834,31 +5834,31 @@ MonoBehaviour:
   keys:
   - time: 0
     position: {x: -0.14, y: -0.27, z: 0.36}
-    knuckles: {x: 0.25, y: 0.15, z: 1}
+    knuckles: {x: 0.5, y: 0.16, z: 0.86}
     backOfHand: {x: -0.5, y: 0.6, z: 0}
   - time: 0.14
     position: {x: -0.22, y: -0.5, z: 0.2}
-    knuckles: {x: 0, y: -0.6, z: 1}
+    knuckles: {x: 0.6, y: -0.35, z: 0.7}
     backOfHand: {x: -1, y: 0, z: 0}
   - time: 0.3
     position: {x: -0.2, y: -0.72, z: 0.03}
-    knuckles: {x: 0, y: -1, z: 0.15}
+    knuckles: {x: 0.42, y: -0.89, z: 0.19}
     backOfHand: {x: -1, y: 0, z: 0}
   - time: 0.46
     position: {x: -0.23, y: -0.68, z: -0.1}
-    knuckles: {x: 0, y: -1, z: -0.35}
+    knuckles: {x: 0.5, y: -0.85, z: -0.2}
     backOfHand: {x: 0, y: 0.35, z: -1}
   - time: 0.6
     position: {x: -0.16, y: -0.42, z: 0.42}
-    knuckles: {x: 0, y: 0.2, z: 1}
+    knuckles: {x: 0.25, y: 0.08, z: 0.97}
     backOfHand: {x: 0, y: -1, z: 0.2}
   - time: 0.72
     position: {x: -0.14, y: -0.3, z: 0.48}
-    knuckles: {x: 0, y: 0.5, z: 1}
+    knuckles: {x: 0.14, y: 0.33, z: 0.93}
     backOfHand: {x: 0, y: -1, z: 0.5}
   - time: 0.95
     position: {x: -0.14, y: -0.28, z: 0.38}
-    knuckles: {x: 0.25, y: 0.15, z: 1}
+    knuckles: {x: 0.45, y: 0.15, z: 0.88}
     backOfHand: {x: -0.5, y: 0.6, z: 0}
 --- !u!114 &1923601502
 MonoBehaviour:
@@ -5874,7 +5874,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponVaultPose
   vaultHand: {fileID: 0}
   vaultRig: {fileID: 51945522}
-  positionOffset: {x: 0.02, y: 0.05, z: -0.04}
+  positionOffset: {x: 0.02, y: 0.12, z: -0.04}
   rotationOffset: {x: -14, y: 6, z: -24}
   tiltPivot: {x: 0.15, y: -0.2, z: 0.45}
   lerpSpeed: 16
@@ -5900,8 +5900,8 @@ MonoBehaviour:
   approachOffset: {x: 0.03, y: 0.16, z: -0.12}
   reachStart: 0
   plantTime: 0.2
-  releaseTime: 0.62
-  returnTime: 0.9
+  releaseTime: 0.57
+  returnTime: 0.85
 --- !u!1001 &1950000001
 PrefabInstance:
   m_ObjectHideFlags: 0

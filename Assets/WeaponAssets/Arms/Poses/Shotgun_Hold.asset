@@ -12,21 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af8e02268f9d454499bdeb3dfc7e2e9d, type: 3}
   m_Name: Shotgun_Hold
   m_EditorClassIdentifier: Assembly-CSharp::HandPose
-  wristOffset: {x: -0, y: 0.0000000038417056, z: -0.03}
-  wristEuler: {x: 0, y: -16, z: 0}
+  wristOffset: {x: 0.026622145, y: 0.00050000387, z: -0.0140038}
+  wristEuler: {x: 0, y: -46, z: 0}
   thumb:
-    bend: {x: -5, y: 5, z: 5}
-    spread: -4
+    bend: {x: 9, y: 6, z: 6}
+    spread: 0
   thumbRoll: 0
   index:
-    bend: {x: 21, y: 27, z: 40}
-    spread: 0
+    bend: {x: 0, y: 5, z: 7}
+    spread: -4
   middle:
-    bend: {x: 35, y: 45, z: 26}
+    bend: {x: 14, y: 6, z: 42}
     spread: 0
   ring:
-    bend: {x: 37, y: 44, z: 20}
+    bend: {x: 26, y: 10, z: 70}
     spread: 0
   pinky:
-    bend: {x: 27, y: 29, z: 28}
+    bend: {x: 33, y: 19, z: 59}
     spread: 0

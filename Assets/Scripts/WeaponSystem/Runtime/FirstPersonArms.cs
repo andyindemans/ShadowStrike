@@ -15,6 +15,7 @@ public class FirstPersonArms : MonoBehaviour
     private const float MaxReachFraction = 0.98f;
     private const float MinReachMargin = 0.01f;
     private const int IndexFinger = 1;
+    private const float VaultElbowRate = 1.6f;      // above 1 the elbow is out before the middle of the vault
 
     // Bones at rest: straight forward along +z, back of the hand up, elbow point outward.
     [Serializable]
@@ -37,7 +38,8 @@ public class FirstPersonArms : MonoBehaviour
 
     //Config #=====================#
     public Arm right = new Arm { shoulderOffset = new Vector3(0.2f, -0.25f, -0.22f), elbowHint = new Vector3(0.6f, -1f, 0f) };
-    public Arm left  = new Arm { shoulderOffset = new Vector3(-0.2f, -0.25f, -0.22f), elbowHint = new Vector3(-0.6f, -1f, 0f) };
+    public Arm left  = new Arm { shoulderOffset = new Vector3(-0.2f, -0.25f, -0.1f), elbowHint = new Vector3(-1f, -0.3f, 0f) };
+    public Vector3 vaultElbowHint = new Vector3(1f, 0.6f, 0f);         // right elbow in a vault, clear of the legs passing under it
     [Range(0f, 1f)] public float twistShare = 0.55f;
     public HandPose rightGrip;
     public HandPose leftHold;
@@ -48,6 +50,7 @@ public class FirstPersonArms : MonoBehaviour
 
     //Runtime #====================#
     private ILeftHandDriver[] leftDrivers = Array.Empty<ILeftHandDriver>();
+    private Parkour parkour;
     private Quaternion[] rightRest;
     private Quaternion[] leftRest;
     private Pose rightWrist = Pose.identity;
@@ -71,7 +74,10 @@ public class FirstPersonArms : MonoBehaviour
 
         var movement = GetComponentInParent<Movement>();
         if (movement == null) movement = FindAnyObjectByType<Movement>();
-        if (movement != null) leftDrivers = movement.GetComponents<ILeftHandDriver>();
+        if (movement == null) return;
+
+        leftDrivers = movement.GetComponents<ILeftHandDriver>();
+        parkour = movement.GetComponent<Parkour>();
     }
 
     private void OnEnable()
@@ -91,7 +97,7 @@ public class FirstPersonArms : MonoBehaviour
         trigger *= Mathf.Exp(-triggerReleaseSpeed * Time.deltaTime);
         PoseHands(1f - Mathf.Exp(-poseSpeed * Time.deltaTime));
 
-        if (right.target != null) Solve(right, WristPose(right.target, rightWrist), 1f);
+        if (right.target != null) Solve(right, WristPose(right.target, rightWrist), RightElbowHint(), 1f);
         if (left.target != null) SolveLeft();
     }
 
@@ -112,7 +118,15 @@ public class FirstPersonArms : MonoBehaviour
             wrist.position = Vector3.Lerp(wrist.position, target.position, driver.LeftHandWeight);
             wrist.rotation = Quaternion.Slerp(wrist.rotation, target.rotation, driver.LeftHandWeight);
         }
-        Solve(left, wrist, -1f);
+        Solve(left, wrist, left.elbowHint, -1f);
+    }
+
+    private Vector3 RightElbowHint()
+    {
+        if (parkour == null || !parkour.isVaulting) return right.elbowHint;
+
+        float lift = Mathf.Clamp01(Mathf.Sin(parkour.VaultProgress * Mathf.PI) * VaultElbowRate);
+        return Vector3.Slerp(right.elbowHint.normalized, vaultElbowHint.normalized, lift);
     }
 
     private static Pose WristPose(Transform target, in Pose offset)
@@ -178,7 +192,7 @@ public class FirstPersonArms : MonoBehaviour
     }
 
     //Arm #========================#
-    private void Solve(in Arm arm, in Pose wrist, float side)
+    private void Solve(in Arm arm, in Pose wrist, Vector3 elbowHint, float side)
     {
         if (arm.upperArm == null || arm.forearm == null || arm.hand == null) return;
 
@@ -199,7 +213,7 @@ public class FirstPersonArms : MonoBehaviour
 
         float alongReach = (upperLength * upperLength - forearmLength * forearmLength + reach * reach) / (2f * reach);
         float elbowOffset = Mathf.Sqrt(Mathf.Max(0f, upperLength * upperLength - alongReach * alongReach));
-        Vector3 bend = Vector3.ProjectOnPlane(shoulderSpace.TransformDirection(arm.elbowHint), direction).normalized;
+        Vector3 bend = Vector3.ProjectOnPlane(shoulderSpace.TransformDirection(elbowHint), direction).normalized;
         Vector3 elbow = shoulder + direction * alongReach + bend * elbowOffset;
 
         //Both bones turn about the same hinge, so the sleeve does not wring at the elbow

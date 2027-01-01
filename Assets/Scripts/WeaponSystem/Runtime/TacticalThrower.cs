@@ -233,13 +233,13 @@ public class TacticalThrower : MonoBehaviour, ILeftHandDriver
     {
         return new[]
         {
-            Key(0.00f, new Vector3(-0.14f, -0.27f, 0.36f), new Vector3(0.25f, 0.15f, 1f), new Vector3(-0.5f, 0.6f, 0f)),
-            Key(0.14f, new Vector3(-0.22f, -0.50f, 0.20f), new Vector3(0f, -0.6f, 1f), new Vector3(-1f, 0f, 0f)),
-            Key(0.30f, new Vector3(-0.20f, -0.72f, 0.03f), new Vector3(0f, -1f, 0.15f), new Vector3(-1f, 0f, 0f)),
-            Key(0.46f, new Vector3(-0.23f, -0.68f, -0.10f), new Vector3(0f, -1f, -0.35f), new Vector3(0f, 0.35f, -1f)),
-            Key(0.60f, new Vector3(-0.16f, -0.42f, 0.42f), new Vector3(0f, 0.2f, 1f), new Vector3(0f, -1f, 0.2f)),
-            Key(0.72f, new Vector3(-0.14f, -0.30f, 0.48f), new Vector3(0f, 0.5f, 1f), new Vector3(0f, -1f, 0.5f)),
-            Key(0.95f, new Vector3(-0.14f, -0.28f, 0.38f), new Vector3(0.25f, 0.15f, 1f), new Vector3(-0.5f, 0.6f, 0f)),
+            Key(0.00f, new Vector3(-0.14f, -0.27f, 0.36f), new Vector3(0.5f, 0.16f, 0.86f), new Vector3(-0.5f, 0.6f, 0f)),
+            Key(0.14f, new Vector3(-0.22f, -0.50f, 0.20f), new Vector3(0.6f, -0.35f, 0.7f), new Vector3(-1f, 0f, 0f)),
+            Key(0.30f, new Vector3(-0.20f, -0.72f, 0.03f), new Vector3(0.42f, -0.89f, 0.19f), new Vector3(-1f, 0f, 0f)),
+            Key(0.46f, new Vector3(-0.23f, -0.68f, -0.10f), new Vector3(0.5f, -0.85f, -0.2f), new Vector3(0f, 0.35f, -1f)),
+            Key(0.60f, new Vector3(-0.16f, -0.42f, 0.42f), new Vector3(0.25f, 0.08f, 0.97f), new Vector3(0f, -1f, 0.2f)),
+            Key(0.72f, new Vector3(-0.14f, -0.30f, 0.48f), new Vector3(0.14f, 0.33f, 0.93f), new Vector3(0f, -1f, 0.5f)),
+            Key(0.95f, new Vector3(-0.14f, -0.28f, 0.38f), new Vector3(0.45f, 0.15f, 0.88f), new Vector3(-0.5f, 0.6f, 0f)),
         };
     }
 

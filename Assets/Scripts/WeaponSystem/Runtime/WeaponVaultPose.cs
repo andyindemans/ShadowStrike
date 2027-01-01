@@ -11,7 +11,7 @@ public class WeaponVaultPose : MonoBehaviour
     public Transform vaultRig;
 
     //Config #=====================#
-    public Vector3 positionOffset = new Vector3(0.02f, 0.05f, -0.04f);   // m
+    public Vector3 positionOffset = new Vector3(0.02f, 0.12f, -0.04f);   // m
     public Vector3 rotationOffset = new Vector3(-14f, 6f, -24f);         // degrees; -z cants the gun's top to the right
     public Vector3 tiltPivot = new Vector3(0.15f, -0.2f, 0.45f);         // roughly the grip
     public float lerpSpeed = 16f;                                        // 1/s

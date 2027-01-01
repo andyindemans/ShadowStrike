@@ -21,8 +21,8 @@ public class VaultHand : MonoBehaviour, ILeftHandDriver
     //Shares of the vault
     public float reachStart = 0f;
     public float plantTime = 0.2f;
-    public float releaseTime = 0.62f;
-    public float returnTime = 0.9f;
+    public float releaseTime = 0.57f;
+    public float returnTime = 0.85f;
 
     //Runtime #====================#
     private Transform handTarget;

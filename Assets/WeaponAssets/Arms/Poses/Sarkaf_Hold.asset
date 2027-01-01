@@ -12,21 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af8e02268f9d454499bdeb3dfc7e2e9d, type: 3}
   m_Name: Sarkaf_Hold
   m_EditorClassIdentifier: Assembly-CSharp::HandPose
-  wristOffset: {x: -0, y: 0.0025000041, z: -0.03}
-  wristEuler: {x: 0, y: -16, z: 0}
+  wristOffset: {x: 0.03786596, y: 0.0035000043, z: -0.02713702}
+  wristEuler: {x: 0, y: -24, z: 0}
   thumb:
-    bend: {x: -20, y: 6, z: 6}
+    bend: {x: -15, y: 5, z: 9}
     spread: 0
   thumbRoll: 0
   index:
-    bend: {x: 0, y: 77, z: 8}
+    bend: {x: 33, y: 6, z: 70}
     spread: 0
   middle:
-    bend: {x: 54, y: 24, z: 19}
+    bend: {x: 41, y: 43, z: 5}
     spread: 0
   ring:
-    bend: {x: 51, y: 30, z: 7}
+    bend: {x: 46, y: 40, z: 7}
     spread: 0
   pinky:
-    bend: {x: 31, y: 45, z: 5}
+    bend: {x: 31, y: 61, z: 6}
     spread: 0

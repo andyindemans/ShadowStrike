@@ -12,21 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af8e02268f9d454499bdeb3dfc7e2e9d, type: 3}
   m_Name: Corvex_Reload
   m_EditorClassIdentifier: Assembly-CSharp::HandPose
-  wristOffset: {x: 0, y: -0.001999987, z: 0}
-  wristEuler: {x: 0, y: 0, z: 0}
+  wristOffset: {x: 0.035833962, y: -0.0077151256, z: 0.008823798}
+  wristEuler: {x: -10, y: -35, z: 0}
   thumb:
     bend: {x: 40, y: 50, z: 50}
-    spread: -3
+    spread: 5
   thumbRoll: 25
   index:
-    bend: {x: 74, y: 10, z: 5}
+    bend: {x: 57, y: 11, z: 5}
     spread: 0
   middle:
-    bend: {x: 81, y: 11, z: 5}
+    bend: {x: 76, y: 10, z: 8}
     spread: 0
   ring:
-    bend: {x: 77, y: 10, z: 6}
+    bend: {x: 80, y: 11, z: 5}
     spread: 0
   pinky:
-    bend: {x: 62, y: 11, z: 6}
+    bend: {x: 83, y: 11, z: 19}
     spread: 0

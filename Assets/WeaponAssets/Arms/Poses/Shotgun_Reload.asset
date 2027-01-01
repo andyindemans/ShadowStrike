@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af8e02268f9d454499bdeb3dfc7e2e9d, type: 3}
   m_Name: Shotgun_Reload
   m_EditorClassIdentifier: Assembly-CSharp::HandPose
-  wristOffset: {x: 0, y: 0, z: 0}
-  wristEuler: {x: 0, y: 0, z: 0}
+  wristOffset: {x: 0.02910225, y: 0.019526135, z: 0.01843768}
+  wristEuler: {x: 20, y: -35, z: 0}
   thumb:
     bend: {x: 15, y: 20, z: 10}
     spread: 0
