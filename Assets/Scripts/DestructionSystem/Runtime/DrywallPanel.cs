@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 [System.Flags]
 public enum DrywallFaces
@@ -29,8 +30,12 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
     public float studSpacing;                        // m from the left edge; 0 = held at the anchored edges only
     public DrywallFaces paintedFaces = DrywallFaces.Both;
 
+    //Events #=====================#
+    public event System.Action OnDamaged;            // the first hit only
+
     //Runtime #====================#
     private MeshRenderer meshRenderer;
+    private Material surface;
     private MaterialPropertyBlock block;
     private DrywallCellGrid grid;
     private DrywallDamageMask mask;
@@ -53,6 +58,7 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
     private void Awake()
     {
         meshRenderer = GetComponent<MeshRenderer>();
+        surface = meshRenderer.sharedMaterial;
         GetComponents(colliders);
         Vector3 scale = transform.lossyScale;
         size = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
@@ -73,6 +79,7 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
         if (material == null || amount <= 0f) return;
         EnsureDamageState();
         if (grid.IntactCount == 0) return;
+        enabled = true;
 
         Vector3 shotDirection = ShotDirection(hitPoint, hitNormal, source);
         bool enteredFront = EntersFront(hitNormal, shotDirection);
@@ -113,6 +120,7 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
 
         EnsureDamageState();
         if (grid.IntactCount == 0) return;
+        enabled = true;
 
         Vector3 blastSideNormal = local.z < 0f ? -transform.forward : transform.forward;
         lastShotDirection = -blastSideNormal;
@@ -132,8 +140,10 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
         fx.EmitDust(material, faceCenter - blastSideNormal * 0.05f, -blastSideNormal, 1f, material.exitDustPerHit * 4, BlastChunkSpeed);
     }
 
+    // Runs only after a hit; an untouched panel costs nothing per frame
     private void LateUpdate()
     {
+        enabled = false;
         if (structureDirty)
         {
             structureDirty = false;
@@ -152,7 +162,9 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
         grid = new DrywallCellGrid(size.x, size.y, material.cellSize, anchoredEdges, studSpacing);
         mask = new DrywallDamageMask(new Vector2(size.x, size.y), material.maskTexelsPerMeter, material.maxMaskSize);
         fx = DrywallFX.For(material);
+        meshRenderer.sharedMaterial = DamagedSurface.Of(surface, RenderQueue.AlphaTest);
         PushProperties();
+        OnDamaged?.Invoke();
     }
 
     private void PushProperties()
@@ -249,7 +261,7 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
             ? lastShotDirection * (material.chunkSpeed * 0.15f) + Random.insideUnitSphere * (material.chunkScatter * 0.25f)
             : (lastShotDirection * (material.chunkSpeed * Random.Range(0.5f, 1.2f)) + Random.insideUnitSphere * material.chunkScatter) * speedScale;
 
-        fx.SpawnChunk(material, meshRenderer.sharedMaterial, FacesVector(paintedFaces), position, rotation, chunkScale, velocity);
+        fx.SpawnChunk(material, surface, FacesVector(paintedFaces), position, rotation, chunkScale, velocity);
     }
 
     private Vector3 CellWorldPosition(int index)
@@ -284,5 +296,6 @@ public class DrywallPanel : MonoBehaviour, IDamageable, IPenetrable, IBlastable
         }
 
         if (grid.IntactCount == 0) meshRenderer.enabled = false;
+        Destruction.RaiseStructureChanged();
     }
 }

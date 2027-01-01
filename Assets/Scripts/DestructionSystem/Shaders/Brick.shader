@@ -86,39 +86,53 @@ Shader "ShadowStrike/Brick"
             float3 p = IN.objPos;
             float broken = step(0.25, IN.color.a);
 
-            // both texture sets are sampled up front: their derivatives are undefined inside a branch
-            fixed3 face = tex2D(_MainTex, uv).rgb;
-            half3 faceNormal = UnpackScaleNormal(tex2D(_BumpMap, uv), _BumpScale);
+            fixed3 albedo = tex2D(_MainTex, uv).rgb;
+            half3 normal = UnpackScaleNormal(tex2D(_BumpMap, uv), _BumpScale);
             fixed4 mask = tex2D(_MaskMap, uv);
-            fixed3 core = tex2D(_CoreTex, uv).rgb * _CoreColor.rgb;
-            half3 coreNormal = UnpackNormal(tex2D(_CoreBump, uv));
-
-            float coarse = ValueNoise(p * 38.0);
-            float fine = ValueNoise(p * 150.0 + 7.7);
 
             half t = IN.color.b;
             fixed3 tint = lerp(_TintDark.rgb, fixed3(1, 1, 1), smoothstep(0.0, 0.4, t));
             tint = lerp(tint, _TintLight.rgb * _TintBoost, smoothstep(0.65, 1.0, t));
-            face *= lerp(fixed3(1, 1, 1), tint, mask.b);
-
-            float mortarShare = lerp(_JointMortar, 0.06, saturate(IN.color.a * 2.0 - 1.0));
-            float mortar = smoothstep(-0.08, 0.08, mortarShare - (coarse * 0.65 + fine * 0.35));
-            core = lerp(core * lerp(fixed3(1, 1, 1), tint, 0.6), _MortarColor.rgb * (0.78 + 0.3 * fine), mortar);
-
-            fixed3 albedo = lerp(face, core, broken);
+            albedo *= lerp(fixed3(1, 1, 1), tint, mask.b);
 
             float crack = IN.color.g * (1.0 - broken);
-            float jointCrack = smoothstep(0.62, 0.9, mask.r + (fine - 0.5) * 0.3) * step(ValueNoise(p * 11.0 + 3.1), saturate(crack * 1.5 - 0.15));
-            float slant = p.x * 5.0 + p.y * 2.6 * sign(ValueNoise(p * 2.0 + 5.0) - 0.5) + ValueNoise(p * 9.0 + 21.0) * 0.55 + (fine - 0.5) * 0.03;
-            float hairline = (1.0 - smoothstep(0.004, 0.014, abs(frac(slant) - 0.5))) * step(ValueNoise(p * 7.0 + 11.0), saturate(crack * 1.2 - 0.5)) * mask.b;
-            albedo *= 1.0 - 0.8 * max(jointCrack, hairline);
-
             float soot = max(IN.color.r, UNITY_ACCESS_INSTANCED_PROP(Props, _Soot) * 0.8);
-            float cloud = ValueNoise(p * 5.0 + 1.9) * 0.6 + coarse * 0.4;
-            soot = smoothstep(0.12, 0.95, soot + (cloud - 0.5) * 0.45 * saturate(soot * 4.0)) * _SootStrength;
-            albedo = lerp(albedo, _SootColor.rgb * (0.7 + 0.6 * fine), soot);
+            float jointCrack = 0.0;
 
-            o.Normal = lerp(faceNormal, coreNormal, broken);
+            // only broken, cracked or burnt bricks pay for the noise; derivatives are undefined inside a branch
+            float2 dx = ddx(uv);
+            float2 dy = ddy(uv);
+            [branch] if (broken + crack + soot > 0.0)
+            {
+                float coarse = ValueNoise(p * 38.0);
+                float fine = ValueNoise(p * 150.0 + 7.7);
+
+                [branch] if (broken > 0.0)
+                {
+                    fixed3 core = tex2Dgrad(_CoreTex, uv, dx, dy).rgb * _CoreColor.rgb;
+                    float mortarShare = lerp(_JointMortar, 0.06, saturate(IN.color.a * 2.0 - 1.0));
+                    float mortar = smoothstep(-0.08, 0.08, mortarShare - (coarse * 0.65 + fine * 0.35));
+                    albedo = lerp(core * lerp(fixed3(1, 1, 1), tint, 0.6), _MortarColor.rgb * (0.78 + 0.3 * fine), mortar);
+                    normal = UnpackNormal(tex2Dgrad(_CoreBump, uv, dx, dy));
+                }
+
+                [branch] if (crack > 0.0)
+                {
+                    jointCrack = smoothstep(0.62, 0.9, mask.r + (fine - 0.5) * 0.3) * step(ValueNoise(p * 11.0 + 3.1), saturate(crack * 1.5 - 0.15));
+                    float slant = p.x * 5.0 + p.y * 2.6 * sign(ValueNoise(p * 2.0 + 5.0) - 0.5) + ValueNoise(p * 9.0 + 21.0) * 0.55 + (fine - 0.5) * 0.03;
+                    float hairline = (1.0 - smoothstep(0.004, 0.014, abs(frac(slant) - 0.5))) * step(ValueNoise(p * 7.0 + 11.0), saturate(crack * 1.2 - 0.5)) * mask.b;
+                    albedo *= 1.0 - 0.8 * max(jointCrack, hairline);
+                }
+
+                [branch] if (soot > 0.0)
+                {
+                    float cloud = ValueNoise(p * 5.0 + 1.9) * 0.6 + coarse * 0.4;
+                    soot = smoothstep(0.12, 0.95, soot + (cloud - 0.5) * 0.45 * saturate(soot * 4.0)) * _SootStrength;
+                    albedo = lerp(albedo, _SootColor.rgb * (0.7 + 0.6 * fine), soot);
+                }
+            }
+
+            o.Normal = normal;
             o.Albedo = albedo;
             o.Metallic = 0;
             o.Smoothness = lerp(mask.a, 0.05, max(broken, soot));

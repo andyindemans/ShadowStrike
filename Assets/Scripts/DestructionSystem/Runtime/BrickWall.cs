@@ -4,6 +4,7 @@ using UnityEngine;
 // A brick wall that only explosions break (IBlastable): bricks near the blast are crushed or thrown out, the ones
 // around are knocked loose, and masonry left without support comes down. Bullets stop at it without effect.
 // Pivot at the bottom centre; the outer face looks down -z. Mesh and colliders are built from the fields below.
+// Until the first explosion reaches it, a wall borrows both from the BrickWallShape of its measures.
 [ExecuteAlways]
 [RequireComponent(typeof(MeshRenderer))]
 public class BrickWall : MonoBehaviour, IBlastable
@@ -38,28 +39,34 @@ public class BrickWall : MonoBehaviour, IBlastable
     private MeshFilter meshFilter;
     private MeshRenderer meshRenderer;
     private Material[] surfaces;
-    private Mesh mesh;
+    private BrickWallShape shape;                    // while untouched in Play mode
+    private Mesh mesh;                               // its own, once it is damaged (and for the editor preview)
     private BrickWallGrid grid;
     private BrickWallMesh wallMesh;
     private BrickFX fx;
     private readonly List<BoxCollider> colliders = new List<BoxCollider>();
     private readonly List<BrickScorch> scorches = new List<BrickScorch>();
     private readonly List<PendingDrop> drops = new List<PendingDrop>();
+    private int seed;
     private Vector3 fallDirection;
     private float settleAt;
     private bool settling;
     private bool meshDirty;
     private bool structureDirty;
 
-    private Vector2 WallCorner => new Vector2(-grid.Columns * BrickWallGrid.CellWidth * 0.5f, 0f);
+    private float Width => BrickWallGrid.ColumnsIn(length) * BrickWallGrid.CellWidth;
+    private float Height => BrickWallGrid.RowsIn(height) * BrickWallGrid.CourseHeight;
+    private Vector2 WallCorner => new Vector2(Width * -0.5f, 0f);
 
     private void OnEnable()
     {
-        if (grid == null) Build();
+        if (shape == null && grid == null) Build();
     }
 
     private void OnDestroy()
     {
+        shape?.Release();
+        shape = null;
         if (mesh == null) return;
         if (Application.isPlaying) Destroy(mesh);
         else DestroyImmediate(mesh);
@@ -69,7 +76,7 @@ public class BrickWall : MonoBehaviour, IBlastable
     {
         length = Mathf.Max(2, Mathf.Round(length / BrickWallGrid.CellWidth)) * BrickWallGrid.CellWidth;
         height = Mathf.Max(1, Mathf.Round(height / BrickWallGrid.CourseHeight)) * BrickWallGrid.CourseHeight;
-        if (mesh != null && !Application.isPlaying) Lay();
+        if (mesh != null && !Application.isPlaying) LayPreview();
     }
 
     private void Build()
@@ -78,37 +85,53 @@ public class BrickWall : MonoBehaviour, IBlastable
         surfaces = meshRenderer.sharedMaterials;
         if (!TryGetComponent(out meshFilter)) meshFilter = gameObject.AddComponent<MeshFilter>();
 
-        mesh = new Mesh { name = "BrickWall" };
         if (Application.isPlaying)
         {
-            mesh.MarkDynamic();
             if (material != null) fx = BrickFX.For(material);
+            seed = BrickWallShape.SeedAt(transform.position, length);
+            shape = BrickWallShape.Take(this, seed);
+            meshFilter.sharedMesh = shape.Mesh;
+            FitColliders(shape.Rects);
+            return;
         }
-        else
-        {
-            //The preview is rebuilt on load, so neither the filter nor the mesh is written into scenes and prefabs
-            meshFilter.hideFlags = HideFlags.DontSave;
-            mesh.hideFlags = HideFlags.DontSave;
-        }
-        meshFilter.sharedMesh = mesh;
 
+        //The preview is rebuilt on load, so neither the filter nor the mesh is written into scenes and prefabs
+        meshFilter.hideFlags = HideFlags.DontSave;
+        mesh = new Mesh { name = "BrickWall", hideFlags = HideFlags.DontSave };
+        meshFilter.sharedMesh = mesh;
+        LayPreview();
+    }
+
+    private void LayPreview()
+    {
+        seed = BrickWallShape.SeedAt(transform.position, length);
         Lay();
-        if (Application.isPlaying) RebuildColliders();
+        RebuildMesh();
     }
 
     private void Lay()
     {
-        Vector3 position = transform.position;
-        int seed = Mathf.RoundToInt(position.x * 13f + position.z * 131f) ^ Mathf.RoundToInt(length * 100f);
-        grid = new BrickWallGrid(length, height, openings, leftEnd, rightEnd, shiftedBond, seed);
+        grid = LayGrid(seed);
         wallMesh = new BrickWallMesh(grid, leftEnd, rightEnd);
-        RebuildMesh();
+    }
+
+    public BrickWallGrid LayGrid(int pattern) => new BrickWallGrid(length, height, openings, leftEnd, rightEnd, shiftedBond, pattern);
+
+    // Lays the same bricks the shared mesh shows; the wall's own mesh replaces it once the next LateUpdate has filled it
+    private void BecomeUnique()
+    {
+        if (grid != null) return;
+
+        Lay();
+        mesh = new Mesh { name = "BrickWall" };
+        mesh.MarkDynamic();
+        meshDirty = true;
     }
 
     // The blast sphere cuts the wall's mid-plane in a disc; damage falls off with distance to the plane and across the disc
     public void TakeBlast(Vector3 center, float radius, float damage, Transform source)
     {
-        if (material == null || grid == null || damage <= 0f || radius <= 0f || grid.StandingCount == 0) return;
+        if (material == null || damage <= 0f || radius <= 0f || (grid != null && grid.StandingCount == 0)) return;
 
         Vector3 local = transform.InverseTransformPoint(center);
         float planeDistance = Mathf.Abs(local.z);
@@ -116,10 +139,12 @@ public class BrickWall : MonoBehaviour, IBlastable
 
         float planeRadius = Mathf.Sqrt(radius * radius - planeDistance * planeDistance);
         Vector2 point = (Vector2)local - WallCorner;
-        float outsideX = Mathf.Max(-point.x, point.x - grid.Columns * BrickWallGrid.CellWidth, 0f);
-        float outsideY = Mathf.Max(-point.y, point.y - grid.Rows * BrickWallGrid.CourseHeight, 0f);
+        float outsideX = Mathf.Max(-point.x, point.x - Width, 0f);
+        float outsideY = Mathf.Max(-point.y, point.y - Height, 0f);
         if (outsideX * outsideX + outsideY * outsideY >= planeRadius * planeRadius) return;
 
+        BecomeUnique();
+        enabled = true;
         float side = local.z < 0f ? -1f : 1f;
         Vector3 outward = transform.forward * -side;
         fallDirection = outward;
@@ -153,7 +178,7 @@ public class BrickWall : MonoBehaviour, IBlastable
         CrushBricks(point, outward);
         ThrowBricks(point, planeRadius, outward);
 
-        Vector3 face = WallPoint(new Vector2(Mathf.Clamp(point.x, 0f, grid.Columns * BrickWallGrid.CellWidth), Mathf.Clamp(point.y, 0f, grid.Rows * BrickWallGrid.CourseHeight)));
+        Vector3 face = WallPoint(new Vector2(Mathf.Clamp(point.x, 0f, Width), Mathf.Clamp(point.y, 0f, Height)));
         fx.EmitBlast(material, face, outward);
     }
 
@@ -171,6 +196,9 @@ public class BrickWall : MonoBehaviour, IBlastable
             meshDirty = false;
             RebuildMesh();
         }
+
+        //Nothing left to do until the next blast. The editor preview must not untick the component in the scene.
+        if (Application.isPlaying) enabled = settling;
     }
 
     private void ScheduleDrops()
@@ -289,13 +317,23 @@ public class BrickWall : MonoBehaviour, IBlastable
         float offset = material != null ? material.looseOffset : 0f;
         float angle = material != null ? material.looseAngle : 0f;
         wallMesh.Rebuild(mesh, scorches, offset, angle);
+
+        if (shape == null) return;
+        meshFilter.sharedMesh = mesh;
+        shape.Release();
+        shape = null;
     }
 
     private void RebuildColliders()
     {
         grid.BuildRects(rects);
+        FitColliders(rects);
+        Destruction.RaiseStructureChanged();
+    }
 
-        for (int i = colliders.Count; i < rects.Count; i++)
+    private void FitColliders(List<BrickRect> cover)
+    {
+        for (int i = colliders.Count; i < cover.Count; i++)
         {
             BoxCollider added = gameObject.AddComponent<BoxCollider>();
             added.sharedMaterial = colliderMaterial;
@@ -306,13 +344,13 @@ public class BrickWall : MonoBehaviour, IBlastable
         for (int i = 0; i < colliders.Count; i++)
         {
             BoxCollider box = colliders[i];
-            if (i >= rects.Count)
+            if (i >= cover.Count)
             {
                 box.enabled = false;
                 continue;
             }
 
-            BrickRect r = rects[i];
+            BrickRect r = cover[i];
             box.center = new Vector3(corner.x + (r.column + r.width * 0.5f) * BrickWallGrid.CellWidth, corner.y + (r.row + r.height * 0.5f) * BrickWallGrid.CourseHeight, 0f);
             box.size = new Vector3(r.width * BrickWallGrid.CellWidth, r.height * BrickWallGrid.CourseHeight, BrickWallGrid.Depth);
             box.enabled = true;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // Scene-wide host for what brick walls throw off: dust, grit and a ring pool of rigidbodies for bricks, mortared
 // clumps and fragments. Built at load by the first BrickWall and destroyed with the scene. Clumps are queued and
@@ -143,6 +144,7 @@ public class BrickFX : MonoBehaviour
         float volume = FitBoxes(debris, clump, center);
         float density = clump[0].IsConcrete ? job.material.concreteDensity : job.material.brickDensity;
         Vector3 position = job.wall.TransformPoint(center + job.corner);
+        debris.renderer.shadowCastingMode = ShadowCastingMode.On;
         Activate(debris, mesh, job.surfaces, position, job.wall.rotation, Vector3.one, volume * density, job.velocity, job.spin, job.soot);
     }
 
@@ -156,6 +158,7 @@ public class BrickFX : MonoBehaviour
         debris.boxes[0].size = Vector3.one * 0.75f;
         for (int i = 0; i < debris.boxes.Length; i++) debris.boxes[i].enabled = i == 0;
 
+        debris.renderer.shadowCastingMode = ShadowCastingMode.Off;
         float mass = scale.x * scale.y * scale.z * 0.5f * material.brickDensity;
         Activate(debris, fragmentMeshes[Random.Range(0, fragmentMeshes.Length)], surfaces, position, rotation, scale, mass, velocity,
             Random.onUnitSphere * (material.launchSpin * Random.Range(1f, 2.5f)), soot);
@@ -360,7 +363,7 @@ public class BrickFX : MonoBehaviour
         renderer.renderMode = ParticleSystemRenderMode.Billboard;
         renderer.sortMode = ParticleSystemSortMode.Distance;
         renderer.maxParticleSize = 0.8f;
-        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.shadowCastingMode = ShadowCastingMode.Off;
         renderer.receiveShadows = false;
 
         system.Play();

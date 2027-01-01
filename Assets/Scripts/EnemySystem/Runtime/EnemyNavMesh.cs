@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Bakes the NavMesh enemies walk on from the scene's colliders, off the main thread: once at load and again on
-// every Refresh, so paths follow what is still standing (a breached wall opens up). Nothing is baked in the editor.
+// Bakes the NavMesh enemies walk on from the scene's colliders, off the main thread: once at load and again on a
+// Refresh after something broke, so paths follow what is still standing (a breached wall opens up). Nothing is baked
+// in the editor.
 public class EnemyNavMesh : MonoBehaviour
 {
     //Refs #=======================#
@@ -25,6 +26,7 @@ public class EnemyNavMesh : MonoBehaviour
     private NavMeshDataInstance instance;
     private NavMeshBuildSettings settings;
     private AsyncOperation bake;
+    private bool outdated = true;
 
     private void Awake()
     {
@@ -44,18 +46,23 @@ public class EnemyNavMesh : MonoBehaviour
 
         data = new NavMeshData(settings.agentTypeID);
         instance = NavMesh.AddNavMeshData(data);
+        Destruction.OnStructureChanged += MarkOutdated;
         Refresh();
     }
 
     private void OnDestroy()
     {
+        Destruction.OnStructureChanged -= MarkOutdated;
         if (instance.valid) instance.Remove();
     }
 
+    private void MarkOutdated() => outdated = true;
+
     public void Refresh()
     {
-        if (data == null || (bake != null && !bake.isDone)) return;
+        if (!outdated || data == null || (bake != null && !bake.isDone)) return;
 
+        outdated = false;
         var bounds = new Bounds(center, size);
         NavMeshBuilder.CollectSources(bounds, geometryMask, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
         bake = NavMeshBuilder.UpdateNavMeshDataAsync(data, settings, sources, bounds);

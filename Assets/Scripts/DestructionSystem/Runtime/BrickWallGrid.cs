@@ -104,8 +104,8 @@ public sealed class BrickWallGrid
 
     public BrickWallGrid(float length, float height, IReadOnlyList<BrickOpening> openings, BrickEnd left, BrickEnd right, bool shiftedBond, int seed)
     {
-        Columns = Math.Max(2, (int)Math.Round(length / CellWidth));
-        Rows = Math.Max(1, (int)Math.Round(height / CourseHeight));
+        Columns = ColumnsIn(length);
+        Rows = RowsIn(height);
         cells = new int[Columns * Rows];
         marked = new bool[cells.Length];
         random = new Random(seed);
@@ -125,6 +125,8 @@ public sealed class BrickWallGrid
         resting = new bool[units.Length];
     }
 
+    public static int ColumnsIn(float length) => Math.Max(2, (int)Math.Round(length / CellWidth));
+    public static int RowsIn(float height) => Math.Max(1, (int)Math.Round(height / CourseHeight));
     public int CellAt(int column, int row) => cells[row * Columns + column];
     public BrickUnit[] Units => units;
 

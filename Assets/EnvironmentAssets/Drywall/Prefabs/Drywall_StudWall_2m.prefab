@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7370000000000002}
+  - component: {fileID: 4462597358335245984}
   m_Layer: 6
   m_Name: Drywall_StudWall_2m
   m_TagString: Untagged
@@ -41,6 +42,23 @@ Transform:
   - {fileID: 7370000000001002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4462597358335245984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7370000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcf7a83c9b9efef4e91bae9f1030d320, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DrywallFraming
+  enclosed:
+  - {fileID: 7370000000000604}
+  - {fileID: 7370000000000704}
+  - {fileID: 7370000000000804}
+  - {fileID: 7370000000000904}
 --- !u!1 &7370000000000101
 GameObject:
   m_ObjectHideFlags: 0
@@ -164,7 +182,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
   material: {fileID: 11400000, guid: 71dce8f6e6f14b9f88bd339a2e21875f, type: 2}
   anchoredEdges: 15
@@ -293,7 +311,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
   material: {fileID: 11400000, guid: 71dce8f6e6f14b9f88bd339a2e21875f, type: 2}
   anchoredEdges: 15
@@ -646,7 +664,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
   material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
   anchoredEdges: 12
@@ -775,7 +793,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
   material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
   anchoredEdges: 12
@@ -904,7 +922,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
   material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
   anchoredEdges: 12
@@ -1033,7 +1051,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
   material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
   anchoredEdges: 12
@@ -1162,7 +1180,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
   material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
   anchoredEdges: 12
@@ -1291,7 +1309,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d6b64103bc7343feb6d5564efc1b7f66, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrywallPanel
   material: {fileID: 11400000, guid: f85b6ebde4d740f0be4fa337529824bc, type: 2}
   anchoredEdges: 12

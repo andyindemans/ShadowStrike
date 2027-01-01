@@ -142,6 +142,7 @@ public class DrywallFX : MonoBehaviour
 
             chunkFilters[i] = chunk.AddComponent<MeshFilter>();
             chunkRenderers[i] = chunk.AddComponent<MeshRenderer>();
+            chunkRenderers[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var box = chunk.AddComponent<BoxCollider>();
             box.size = new Vector3(0.8f, 0.8f, 1f);
             chunkColliders[i] = box;

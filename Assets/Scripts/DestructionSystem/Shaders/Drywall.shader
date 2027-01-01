@@ -2,6 +2,8 @@
 // The damage mask (set per panel by DrywallPanel) is addressed by object-space xy, so the stock Cube mesh works:
 // R = bullet holes, G / B = spall craters on the front (-z) / back (+z) face, A = broken cells.
 // Holes are clipped with a noisy edge; craters show torn paper and exposed gypsum, shaded from the mask gradient.
+// All of that is in the _DAMAGED variant only, which a panel switches to on its first hit. Untouched panels are plain
+// opaque boxes without a mask and draw instanced. Detail noise is skipped once it is smaller than a pixel.
 Shader "ShadowStrike/Drywall"
 {
     Properties
@@ -29,7 +31,8 @@ Shader "ShadowStrike/Drywall"
 
         CGPROGRAM
         #pragma surface surf Standard fullforwardshadows addshadow vertex:vert
-        #pragma target 3.0
+        #pragma target 3.5
+        #pragma multi_compile_local _ _DAMAGED
 
         sampler2D _DamageMask;
         float4 _DamageMask_TexelSize;
@@ -46,7 +49,10 @@ Shader "ShadowStrike/Drywall"
         half _Grain;
         float _CraterDepth;
         float _EdgeNoiseScale;
-        float4 _PaintedFaces;
+
+        UNITY_INSTANCING_BUFFER_START(Props)
+            UNITY_DEFINE_INSTANCED_PROP(float4, _PaintedFaces)
+        UNITY_INSTANCING_BUFFER_END(Props)
 
         struct Input
         {
@@ -93,61 +99,96 @@ Shader "ShadowStrike/Drywall"
             return dot(mask.gb, faces);
         }
 
+        // 1 where noise with cells of the given size (m) is still visible, 0 where it is smaller than a pixel
+        float Visible(float footprint, float cellSize)
+        {
+            return 1.0 - smoothstep(cellSize * 2.0, cellSize * 5.0, footprint);
+        }
+
         void surf(Input IN, inout SurfaceOutputStandard o)
         {
             float3 scale = ObjectScale();
             float3 p = IN.objPos * scale;
-            float2 uv = IN.objPos.xy + 0.5;
-            float4 mask = tex2D(_DamageMask, uv);
-
-            float n1 = ValueNoise(p * _EdgeNoiseScale);
-            float n2 = ValueNoise(p * (_EdgeNoiseScale * 2.7) + 17.3);
-            float edge = (n1 * 0.65 + n2 * 0.35) - 0.5;
-
-            float hole = max(mask.r, mask.a) + edge * _EdgeNoise;
-            clip(0.5 - hole);
+            float footprint = max(length(ddx(p)), length(ddy(p)));
 
             float front = step(IN.objNormal.z, -0.5);
             float back = step(0.5, IN.objNormal.z);
             float side = 1.0 - front - back;
             float2 faces = float2(front, back);
+            float painted = dot(faces, UNITY_ACCESS_INSTANCED_PROP(Props, _PaintedFaces).xy);
 
-            float spall = FaceSpall(mask, faces);
-            float spallEdge = spall + edge * 0.45;
-            float painted = dot(faces, _PaintedFaces.xy);
+            // below pixel size one random value per pixel looks the same, and still hides colour banding
+            float stipple = 0.25 + 0.5 * Hash(floor(p * 900.0));
+            float2 bumps = 0.0;
+            float fine = Visible(footprint, 1.0 / 900.0);
+            [branch] if (fine * _PaintStipple > 0.0)
+            {
+                stipple = lerp(stipple, ValueNoise(p * 900.0), fine);
+                bumps = (float2(ValueNoise(p * 900.0 + 31.7), ValueNoise(p * 900.0 + 63.1)) - 0.5) * fine;
+            }
 
-            float stipple = ValueNoise(p * 900.0);
+            float woodGrain = 0.0;
+            float streaks = Visible(footprint, 1.0 / 70.0) * _Grain;
+            [branch] if (streaks > 0.0)
+            {
+                float3 along = scale.x > scale.y ? p.yxz : p;
+                woodGrain = (ValueNoise(float3(along.x * 70.0, along.y * 2.5, along.z * 70.0)) - 0.5) * streaks;
+            }
+
             fixed3 surface = lerp(_PaperColor.rgb, _PaintColor.rgb, painted);
             surface *= 1.0 + (stipple - 0.5) * 0.08 * _PaintStipple;
+            surface *= 1.0 + woodGrain * 0.5;
             half smoothness = lerp(0.08, _PaintSmoothness, painted);
 
-            float3 along = scale.x > scale.y ? p.yxz : p;
-            float woodGrain = (ValueNoise(float3(along.x * 70.0, along.y * 2.5, along.z * 70.0)) - 0.5) * _Grain;
-            surface *= 1.0 + woodGrain * 0.5;
+            float exposed = side * (1.0 - _SideIsSurface);
+            float spall = 0.0;
+            float torn = 0.0;
+            float rim = 0.0;
+            float n1 = 0.5;
+            float n2 = 0.5;
+            float2 slope = 0.0;
 
-            float grain = ValueNoise(p * 420.0 + 5.1);
-            fixed3 gypsum = _GypsumColor.rgb * (0.92 + grain * 0.12) * (1.0 + woodGrain * 0.3);
-            gypsum *= lerp(1.0, 1.0 - _GypsumDarkening, saturate((spall - 0.5) * 2.0));
-
-            float torn = smoothstep(0.34, 0.4, spallEdge) * (1.0 - smoothstep(0.47, 0.53, spallEdge));
-            float exposed = max(smoothstep(0.47, 0.53, spallEdge), side * (1.0 - _SideIsSurface));
-
-            fixed3 albedo = lerp(surface, _TornPaperColor.rgb, torn * (0.6 + 0.4 * n2));
-            albedo = lerp(albedo, gypsum, exposed);
-            smoothness = lerp(smoothness, 0.04, max(torn, exposed));
-
-            float rim = smoothstep(0.32, 0.5, hole);
-            albedo *= 1.0 - rim * _HoleRimDarkening;
-
-            // crater slope from the mask gradient, per metre in the object's axes
+        #ifdef _DAMAGED
+            float2 uv = IN.objPos.xy + 0.5;
             float2 texel = _DamageMask_TexelSize.xy;
+            float4 mask = tex2D(_DamageMask, uv);
             float sx0 = FaceSpall(tex2D(_DamageMask, uv - float2(texel.x, 0)), faces);
             float sx1 = FaceSpall(tex2D(_DamageMask, uv + float2(texel.x, 0)), faces);
             float sy0 = FaceSpall(tex2D(_DamageMask, uv - float2(0, texel.y)), faces);
             float sy1 = FaceSpall(tex2D(_DamageMask, uv + float2(0, texel.y)), faces);
-            float2 slope = float2(sx1 - sx0, sy1 - sy0) / max(2.0 * texel * scale.xy, 1e-5);
 
-            float2 bumps = float2(ValueNoise(p * 900.0 + 31.7), ValueNoise(p * 900.0 + 63.1)) - 0.5;
+            [branch] if (max(mask.r, mask.a) + mask.g + mask.b > 0.0)
+            {
+                n1 = ValueNoise(p * _EdgeNoiseScale);
+                n2 = ValueNoise(p * (_EdgeNoiseScale * 2.7) + 17.3);
+            }
+            float edge = (n1 * 0.65 + n2 * 0.35) - 0.5;
+
+            float hole = max(mask.r, mask.a) + edge * _EdgeNoise;
+            clip(0.5 - hole);
+            rim = smoothstep(0.32, 0.5, hole);
+
+            spall = FaceSpall(mask, faces);
+            float spallEdge = spall + edge * 0.45;
+            torn = smoothstep(0.34, 0.4, spallEdge) * (1.0 - smoothstep(0.47, 0.53, spallEdge));
+            exposed = max(smoothstep(0.47, 0.53, spallEdge), exposed);
+
+            // crater slope from the mask gradient, per metre in the object's axes
+            slope = float2(sx1 - sx0, sy1 - sy0) / max(2.0 * texel * scale.xy, 1e-5);
+        #endif
+
+            float grain = 0.5;
+            float crumbs = Visible(footprint, 1.0 / 420.0);
+            [branch] if (crumbs * exposed > 0.0) grain = lerp(0.5, ValueNoise(p * 420.0 + 5.1), crumbs);
+
+            fixed3 gypsum = _GypsumColor.rgb * (0.92 + grain * 0.12) * (1.0 + woodGrain * 0.3);
+            gypsum *= lerp(1.0, 1.0 - _GypsumDarkening, saturate((spall - 0.5) * 2.0));
+
+            fixed3 albedo = lerp(surface, _TornPaperColor.rgb, torn * (0.6 + 0.4 * n2));
+            albedo = lerp(albedo, gypsum, exposed);
+            smoothness = lerp(smoothness, 0.04, max(torn, exposed));
+            albedo *= 1.0 - rim * _HoleRimDarkening;
+
             float2 tilt = slope * _CraterDepth
                         + bumps * (0.08 * _PaintStipple * painted * (1.0 - exposed))
                         + (float2(grain, n1) - 0.5) * (0.35 * exposed);
