@@ -11,26 +11,21 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Debug = UnityEngine.Debug;
 
-// A town of copies of the DevRoom house, to see what the destructible walls cost at map scale. The scene is never saved.
+// Measures what the destructible walls cost at map scale, in DevRoom's TestTown. The scene is never saved.
 // From the command line: Unity -batchmode -projectPath <path> -executeMethod PerfTown.Measure -perfLabel <name> [-perfQuality <level>]
 public static class PerfTown
 {
     private const string ScenePath = "Assets/Scenes/DevRoom.unity";
+    private const string TownName = "TestTown";
     private const string BombPath = "Assets/WeaponAssets/Tactical/Prefabs/StickyBomb.prefab";
     private const string RunningKey = "PerfTown.Running";
     private const string LabelKey = "PerfTown.Label";
     private const string OutputFolder = "Logs/PerfTown";
 
-    private const int Columns = 5;
-    private const int Rows = 4;
-    private const float Spacing = 14f;
     private const int WarmupFrames = 40;
     private const int MeasuredFrames = 150;
     private const int BombFrames = 90;
     private const int Bombs = 6;                     // the first one only warms the code up
-
-    private static readonly Rect House = new Rect(-32f, 14.5f, 9.5f, 9.5f);     // xz in DevRoom
-    private static readonly Vector3 TownOffset = new Vector3(37f, 0f, -88f);
 
     private static IEnumerator run;
     private static int lastFrame;
@@ -44,39 +39,25 @@ public static class PerfTown
 
     private static readonly View[] Views =
     {
-        new View { name = "Edge", position = new Vector3(-5f, 1.9f, -79f), target = new Vector3(40f, 1.5f, -45f) },
-        new View { name = "Street", position = new Vector3(2f, 1.9f, -62.5f), target = new Vector3(70f, 1.5f, -62.5f) },
-        new View { name = "Inside", position = new Vector3(24f, 1.9f, -53f), target = new Vector3(26f, 1.5f, -62f) },
-        new View { name = "Above", position = new Vector3(-8f, 14f, -84f), target = new Vector3(35f, 0f, -48f) },
+        new View { name = "Edge", position = new Vector3(-68f, 1.9f, -72f), target = new Vector3(-23f, 1.5f, -38f) },
+        new View { name = "Street", position = new Vector3(-61f, 1.9f, -55.5f), target = new Vector3(7f, 1.5f, -55.5f) },
+        new View { name = "Inside", position = new Vector3(-38.7f, 1.9f, -46.2f), target = new Vector3(-36.7f, 1.5f, -55.2f) },
+        new View { name = "Above", position = new Vector3(-71f, 14f, -77f), target = new Vector3(-28f, 0f, -41f) },
     };
-
-    [MenuItem("ShadowStrike/Performance/Build Test Town")]
-    public static void Build()
-    {
-        if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
-        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-        List<GameObject> parts = HouseParts();
-        var town = new GameObject("PerfTown").transform;
-        for (int row = 0; row < Rows; row++)
-        {
-            for (int column = 0; column < Columns; column++)
-            {
-                Vector3 offset = TownOffset + new Vector3(column * Spacing, 0f, row * Spacing);
-                foreach (GameObject part in parts)
-                {
-                    GameObject copy = Object.Instantiate(part, part.transform.position + offset, part.transform.rotation, town);
-                    copy.name = part.name;
-                }
-            }
-        }
-        Debug.Log($"PerfTown: {Columns * Rows} houses of {parts.Count} walls, {town.GetComponentsInChildren<MeshRenderer>().Length} renderers. Do not save this scene over DevRoom.");
-    }
 
     [MenuItem("ShadowStrike/Performance/Measure Test Town")]
     public static void Measure()
     {
-        Build();
+        if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        if (GameObject.Find(TownName) == null)
+        {
+            Debug.LogError($"PerfTown: {ScenePath} has no active '{TownName}' to measure.");
+            if (Application.isBatchMode) EditorApplication.Exit(1);
+            return;
+        }
+
         SessionState.SetBool(RunningKey, true);
         SessionState.SetString(LabelKey, Argument("-perfLabel") ?? "run");
         EditorApplication.EnterPlaymode();
@@ -192,7 +173,7 @@ public static class PerfTown
     private static IEnumerator DropBombs(StringBuilder report, Camera camera, RenderTexture target)
     {
         var bomb = AssetDatabase.LoadAssetAtPath<GameObject>(BombPath);
-        BrickWall[] walls = GameObject.Find("PerfTown").GetComponentsInChildren<BrickWall>()
+        BrickWall[] walls = GameObject.Find(TownName).GetComponentsInChildren<BrickWall>()
             .Where(w => w.openings == null || w.openings.Length == 0).ToArray();
 
         report.AppendLine("bomb      detonate ms   slowest script frame ms after it");
@@ -247,22 +228,6 @@ public static class PerfTown
         File.WriteAllBytes(path, picture.EncodeToPNG());
         Object.DestroyImmediate(picture);
         RenderTexture.ReleaseTemporary(flat);
-    }
-
-    private static List<GameObject> HouseParts()
-    {
-        var parts = new List<GameObject>();
-        IEnumerable<Component> walls = Object.FindObjectsByType<BrickWall>().Cast<Component>()
-            .Concat(Object.FindObjectsByType<DrywallPanel>());
-        foreach (Component wall in walls)
-        {
-            GameObject root = PrefabUtility.GetOutermostPrefabInstanceRoot(wall.gameObject);
-            if (root == null || parts.Contains(root)) continue;
-            Vector3 position = root.transform.position;
-            if (House.Contains(new Vector2(position.x, position.z))) parts.Add(root);
-        }
-        parts.RemoveAll(part => parts.Any(other => other != part && part.transform.IsChildOf(other.transform)));
-        return parts;
     }
 
     private static ProfilerRecorder Recorder(ProfilerCategory category, string name) => ProfilerRecorder.StartNew(category, name);
