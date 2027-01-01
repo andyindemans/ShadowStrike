@@ -49,7 +49,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   ragdoll: {fileID: 8510000000000004}
   maxHealth: 200
-  moveSpeed: 3.5
+  moveSpeed: 1.7
   acceleration: 12
   turnSpeed: 360
   stoppingDistance: 1.6
