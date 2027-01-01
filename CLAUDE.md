@@ -17,7 +17,7 @@ Code is split into four top-level subsystems under [Assets/Scripts/](Assets/Scri
 - `Movement.recoilPitchOffset` / `recoilYawOffset` — additive Euler offsets applied on top of mouse input inside `Look()`. **WeaponRecoil writes these every frame**; recovery returns toward player intent without losing input. Pitch is inverted (looking up = more negative `xRotation`).
 - `Movement.isSprinting`, `Movement.grounded`, `Movement.crouching` — read by weapon viewmodel scripts to sync with locomotion state.
 
-[MoveCamera.cs](Assets/Scripts/MovementSystem/MoveCamera.cs), [Parkour.cs](Assets/Scripts/MovementSystem/Parkour.cs), and [SpeedFX.cs](Assets/Scripts/MovementSystem/SpeedFX.cs) are auxiliary.
+[MoveCamera.cs](Assets/Scripts/MovementSystem/MoveCamera.cs), [Parkour.cs](Assets/Scripts/MovementSystem/Parkour.cs), and [SpeedFX.cs](Assets/Scripts/MovementSystem/SpeedFX.cs) are auxiliary. `Movement.Jump` calls `Parkour.TryStartVault()` first, so Space vaults when a vaultable obstacle is in range and jumps otherwise.
 
 ### WeaponSystem
 Three-layer separation under [Assets/Scripts/WeaponSystem/](Assets/Scripts/WeaponSystem/):

@@ -41,6 +41,7 @@ public class Movement : MonoBehaviour
 
     //Input
     private Rigidbody rb;
+    private Parkour parkour;
     private MovementSystem movementSystem;
     public MovementSystem InputSystem => movementSystem;
 
@@ -92,6 +93,7 @@ public class Movement : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        parkour = GetComponent<Parkour>();
 
         rb.useGravity = false;
 
@@ -110,7 +112,7 @@ public class Movement : MonoBehaviour
         movementSystem = new MovementSystem();
         movementSystem.Movement.Enable();
 
-        //Jumping — suppressed when near a wall (Space used for wallrun there)
+        //Jumping — vaults instead when facing a vaultable obstacle; suppressed when near a wall (Space used for wallrun there)
         movementSystem.Movement.Jump.performed += Jump;
 
         //Crouching & Sliding
@@ -288,10 +290,14 @@ public class Movement : MonoBehaviour
 
     public void Jump(InputAction.CallbackContext context)
     {
+        bool canJump = grounded && readyToJump && !isWallRunning && !crouching && !rb.isKinematic;
+
+        if (canJump && parkour != null && parkour.TryStartVault()) return;
+
         // Space also triggers wallrun — suppress jump when a wall is detected
         if (isWallRight || isWallLeft) return;
 
-        if (grounded && readyToJump && !isWallRunning && !crouching)
+        if (canJump)
         {
             float jumpVelocity = Mathf.Sqrt(2f * gravity * jumpHeight);
             rb.linearVelocity = new Vector3(rb.linearVelocity.x, jumpVelocity, rb.linearVelocity.z);

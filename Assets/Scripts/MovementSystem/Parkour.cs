@@ -20,9 +20,7 @@ public class Parkour : MonoBehaviour
     private float preVaultSpeed;
 
     //Bools
-    private bool grounded;
     public bool isVaulting = false;
-    private bool isWallVaultable;
 
     void Awake()
     {
@@ -47,21 +45,22 @@ public class Parkour : MonoBehaviour
     //Used for RigidBodies
     void FixedUpdate()
     {
-        grounded = movementParams.grounded;
-        orientation = movementParams.orientation;
-
-        if (isVaulting) { TickVault(); return; }
-
-        CheckForWall();
-        if (movementParams.isSprinting && isWallVaultable) StartVault();
+        if (isVaulting) TickVault();
     }
 
 
     //Parkour moves #=============================#
+    public bool TryStartVault()
+    {
+        orientation = movementParams.orientation;
+        if (!IsObstacleVaultable()) return false;
+
+        StartVault();
+        return true;
+    }
+
     private void StartVault()
     {
-        if (!grounded) return;
-
         Vector3 forwardFlat = new Vector3(orientation.forward.x, 0f, orientation.forward.z).normalized;
         vaultTargetPos = ComputeVaultTarget(forwardFlat);
 
@@ -107,7 +106,7 @@ public class Parkour : MonoBehaviour
         isVaulting = false;
     }
 
-    private void CheckForWall()
+    private bool IsObstacleVaultable()
     {
         float feetY = transform.position.y - characterHeight * 0.5f;
         float maxObstacleY = feetY + characterHeight * 0.65f;
@@ -118,17 +117,15 @@ public class Parkour : MonoBehaviour
 
         Debug.DrawRay(rayOrigin, orientation.forward * reach, Color.yellow);
 
-        if (Physics.Raycast(rayOrigin, orientation.forward, out RaycastHit hit, reach, whatIsVaultable, QueryTriggerInteraction.Ignore))
-        {
-            // Read the obstacle's AABB top to decide if it's below the 45% threshold
-            float obstacleTopY = hit.collider.bounds.max.y;
-            float obstacleHeight = obstacleTopY - feetY;
-            isWallVaultable = obstacleHeight > 0.1f && obstacleTopY <= maxObstacleY;
-            if (isWallVaultable) lastObstacleTopY = obstacleTopY;
-        }
-        else
-        {
-            isWallVaultable = false;
-        }
+        if (!Physics.Raycast(rayOrigin, orientation.forward, out RaycastHit hit, reach, whatIsVaultable, QueryTriggerInteraction.Ignore))
+            return false;
+
+        // Read the obstacle's AABB top to decide if it's low enough to vault
+        float obstacleTopY = hit.collider.bounds.max.y;
+        float obstacleHeight = obstacleTopY - feetY;
+        if (obstacleHeight <= 0.1f || obstacleTopY > maxObstacleY) return false;
+
+        lastObstacleTopY = obstacleTopY;
+        return true;
     }
 }
