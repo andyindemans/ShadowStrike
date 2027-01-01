@@ -100,6 +100,7 @@ public sealed class BrickMeshBuilder
 
     private const MeshUpdateFlags UploadFlags = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
 
+    private static readonly SubMeshDescriptor[] subMeshes = new SubMeshDescriptor[2];      // brick, concrete
     private static int[] quadIndices = System.Array.Empty<int>();
 
     //Current job #================#
@@ -227,10 +228,10 @@ public sealed class BrickMeshBuilder
         mesh.SetVertexBufferParams(vertexCount, Layout);
         mesh.SetIndexBufferParams(indexCount, IndexFormat.UInt32);
         mesh.SetIndexBufferData(quadIndices, 0, 0, indexCount, UploadFlags);
-        mesh.subMeshCount = 2;
         int brickIndices = brickCount / 4 * 6;
-        mesh.SetSubMesh(0, new SubMeshDescriptor(0, brickIndices) { bounds = bounds, vertexCount = brickCount }, UploadFlags);
-        mesh.SetSubMesh(1, new SubMeshDescriptor(brickIndices, indexCount - brickIndices) { bounds = bounds, firstVertex = brickCount, vertexCount = concreteCount }, UploadFlags);
+        subMeshes[0] = new SubMeshDescriptor(0, brickIndices) { bounds = bounds, vertexCount = brickCount };
+        subMeshes[1] = new SubMeshDescriptor(brickIndices, indexCount - brickIndices) { bounds = bounds, firstVertex = brickCount, vertexCount = concreteCount };
+        mesh.SetSubMeshes(subMeshes, 0, subMeshes.Length, UploadFlags);
         mesh.bounds = bounds;
     }
 
