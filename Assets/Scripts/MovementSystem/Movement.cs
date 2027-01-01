@@ -34,6 +34,9 @@ public class Movement : MonoBehaviour
     //Recoil — written by WeaponRecoil each frame; added on top of mouse-driven angles in Look().
     [HideInInspector] public float recoilPitchOffset;
     [HideInInspector] public float recoilYawOffset;
+    //Vault — written by Parkour while vaulting, zero otherwise; added in Look() like the recoil.
+    [HideInInspector] public float vaultPitchOffset;
+    [HideInInspector] public float vaultRollOffset;
     //Look lock — set by WeaponController while the attachment menu is open; Look() ignores mouse input.
     [HideInInspector] public bool lookInputLocked;
     private Vector3 direction;
@@ -79,6 +82,7 @@ public class Movement : MonoBehaviour
     public float wallrunVerticalDamping = 15f; //How fast vertical speed levels out on the wall (1/s)
     bool isWallRight, isWallLeft;
     public bool isWallRunning;
+    public bool IsWallOnRight => isWallRight;
     private bool wallrunButtonHeld = false;
     public float maxWallRunCameraTilt = 15;
     [HideInInspector] public float lastWallJumpTime = -999f;
@@ -353,7 +357,7 @@ public class Movement : MonoBehaviour
         xRotation = Mathf.Clamp(xRotation, -90f, 65f);
 
         //Perform the rotations
-        playerCam.transform.localRotation = Quaternion.Euler(xRotation + recoilPitchOffset, desiredX + recoilYawOffset, wallRunCameraTilt);
+        playerCam.transform.localRotation = Quaternion.Euler(xRotation + recoilPitchOffset + vaultPitchOffset, desiredX + recoilYawOffset, wallRunCameraTilt + vaultRollOffset);
         orientation.transform.localRotation = Quaternion.Euler(0, desiredX, 0);
 
         //Wallrunning camera tilt

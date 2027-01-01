@@ -641,6 +641,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1430106909696277839, guid: bcad08d7c9e0a12428be0980fa33a12c, type: 3}
+      propertyPath: leftHold
+      value: 
+      objectReference: {fileID: 11400000, guid: 503d847a206c66f4ca5caeb94a623bd2, type: 2}
+    - target: {fileID: 1430106909696277839, guid: bcad08d7c9e0a12428be0980fa33a12c, type: 3}
+      propertyPath: rightGrip
+      value: 
+      objectReference: {fileID: 11400000, guid: 7da574e70a94f744d906465e56969e7b, type: 2}
+    - target: {fileID: 1430106909696277839, guid: bcad08d7c9e0a12428be0980fa33a12c, type: 3}
+      propertyPath: leftReload
+      value: 
+      objectReference: {fileID: 11400000, guid: 8d51f6107f586f741886e97b14909ac9, type: 2}
     - target: {fileID: 7117983829997807274, guid: bcad08d7c9e0a12428be0980fa33a12c, type: 3}
       propertyPath: m_Name
       value: Arms

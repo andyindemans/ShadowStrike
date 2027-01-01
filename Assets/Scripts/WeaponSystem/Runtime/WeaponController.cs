@@ -9,6 +9,7 @@ public class WeaponController : MonoBehaviour
     public PlayerInventory inventory;
     public Camera viewCamera;
     public TacticalThrower thrower;
+    public Parkour parkour;
 
     //Behaviour #==================#
     public bool firingWhileSprintingAllowed = false;
@@ -37,6 +38,7 @@ public class WeaponController : MonoBehaviour
         if (inventory == null) inventory = GetComponent<PlayerInventory>();
         if (viewCamera == null && movement != null) viewCamera = movement.camera;
         if (thrower == null) thrower = GetComponent<TacticalThrower>();
+        if (parkour == null) parkour = GetComponent<Parkour>();
 
         weaponInput = new MovementSystem();
         weaponInput.Weapon.Enable();
@@ -56,6 +58,11 @@ public class WeaponController : MonoBehaviour
         {
             thrower.OnThrowStarted += HandleThrowStarted;
             thrower.OnThrowFinished += HandleThrowFinished;
+        }
+        if (parkour != null)
+        {
+            parkour.OnVaultStarted += HandleVaultStarted;
+            parkour.OnVaultFinished += HandleVaultFinished;
         }
     }
 
@@ -88,6 +95,11 @@ public class WeaponController : MonoBehaviour
             thrower.OnThrowStarted -= HandleThrowStarted;
             thrower.OnThrowFinished -= HandleThrowFinished;
         }
+        if (parkour != null)
+        {
+            parkour.OnVaultStarted -= HandleVaultStarted;
+            parkour.OnVaultFinished -= HandleVaultFinished;
+        }
         if (weaponInput != null) weaponInput.Dispose();
     }
 
@@ -109,7 +121,7 @@ public class WeaponController : MonoBehaviour
 
     private void OnReload(InputAction.CallbackContext ctx)
     {
-        if (IsThrowing) return;
+        if (IsLeftHandBusy) return;
         var w = inventory != null ? inventory.Active : null;
         if (w != null) w.StartReload();
     }
@@ -139,15 +151,18 @@ public class WeaponController : MonoBehaviour
 
     private void OnTactical(InputAction.CallbackContext ctx)
     {
-        if (thrower != null) thrower.Use();
+        if (thrower == null || (IsVaulting && !thrower.HasChargeOut)) return;
+        thrower.Use();
     }
 
     //Actions #====================#
     private bool IsThrowing => thrower != null && thrower.IsThrowing;
+    private bool IsVaulting => parkour != null && parkour.isVaulting;
+    private bool IsLeftHandBusy => IsThrowing || IsVaulting;
 
     private void TryShootOnce()
     {
-        if (IsThrowing) return;
+        if (IsLeftHandBusy) return;
         var w = inventory != null ? inventory.Active : null;
         if (w == null) return;
         if (movement != null && movement.isSprinting && !firingWhileSprintingAllowed) return;
@@ -160,7 +175,7 @@ public class WeaponController : MonoBehaviour
     private void ApplyAimIn()
     {
         var w = inventory != null ? inventory.Active : null;
-        if (w == null || w.IsCustomizing || IsThrowing) return;
+        if (w == null || w.IsCustomizing || IsLeftHandBusy) return;
 
         w.StartAim();
 
@@ -196,7 +211,7 @@ public class WeaponController : MonoBehaviour
     private void OpenCustomize()
     {
         var w = inventory != null ? inventory.Active : null;
-        if (w == null || w.IsReloading || IsThrowing) return;
+        if (w == null || w.IsReloading || IsLeftHandBusy) return;
 
         ApplyAimOut();
         if (!w.StartCustomize()) return;
@@ -240,6 +255,17 @@ public class WeaponController : MonoBehaviour
     }
 
     private void HandleThrowFinished()
+    {
+        if (aimHeld) ApplyAimIn();
+    }
+
+    private void HandleVaultStarted()
+    {
+        CloseCustomize();
+        ApplyAimOut();
+    }
+
+    private void HandleVaultFinished()
     {
         if (aimHeld) ApplyAimIn();
     }

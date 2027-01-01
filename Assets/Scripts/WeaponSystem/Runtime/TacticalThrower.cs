@@ -4,7 +4,7 @@ using UnityEngine;
 // Uses the inventory's tactical slot: with no charge out it throws one underhand with the left arm while the gun
 // stays in the right hand; with a charge out it detonates it. Owns ThrowHandTarget (created under the view camera),
 // which FirstPersonArms blends the left wrist onto by LeftHandWeight.
-public class TacticalThrower : MonoBehaviour
+public class TacticalThrower : MonoBehaviour, ILeftHandDriver
 {
     public const string HandTargetName = "ThrowHandTarget";
     private const float GroundSearchDistance = 20f;
@@ -34,6 +34,8 @@ public class TacticalThrower : MonoBehaviour
     public Vector3 heldEuler = Vector3.zero;
     public float flightTimeBase = 0.25f;             // s
     public float flightTimePerMeter = 0.06f;         // s/m
+    public HandPose holdPose;                        // fingers around the charge
+    public HandPose openPose;                        // before the grab and after the release
     public HandKey[] keys = DefaultKeys();
 
     //Events #=====================#
@@ -49,8 +51,10 @@ public class TacticalThrower : MonoBehaviour
     private float throwClock = -1f;
 
     public bool IsThrowing => throwClock >= 0f;
+    public bool HasChargeOut => armed != null;
     public float LeftHandWeight { get; private set; }
     public Transform LeftHandTarget => handTarget;
+    public HandPose LeftHandPose => held != null ? holdPose : openPose;
 
     private void Awake()
     {
