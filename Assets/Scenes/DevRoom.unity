@@ -5536,8 +5536,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
   weaponHolder: {fileID: 809344132}
   startingLoadout:
-  - {fileID: 9184475273713731874, guid: 443108017a8afb340a240b51efabca51, type: 3}
-  - {fileID: 2268673765871817503, guid: f980f2fe12bb60a46b466ab6910ef5b4, type: 3}
+  - {fileID: 1822416637, guid: 9b576c66614e40e0a3936bbf398a1ae4, type: 3}
+  - {fileID: 2021232440, guid: 5eea43feb65e472c969c3a71f8d21af0, type: 3}
   activeSlot: 0
   reserve: {fileID: 0}
   tacticals:
@@ -6431,6 +6431,10 @@ PrefabInstance:
     - target: {fileID: 2328337034048189479, guid: 540cf2330ae89a54c96a0db7e1a4b133, type: 3}
       propertyPath: m_Name
       value: PlayerBody
+      objectReference: {fileID: 0}
+    - target: {fileID: 5340934184077609445, guid: 540cf2330ae89a54c96a0db7e1a4b133, type: 3}
+      propertyPath: m_CastShadows
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7608111238106973381, guid: 540cf2330ae89a54c96a0db7e1a4b133, type: 3}
       propertyPath: movement
