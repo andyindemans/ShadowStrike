@@ -337,7 +337,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HandTarget
   shape:
     thumb:
-      bend: {x: 10.19, y: -0, z: -4.95}
+      bend: {x: 10.19, y: 0, z: -4.95}
       spread: 15.52
     thumbRoll: -23.48
     index:
