@@ -206,6 +206,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 730114221}
+  - component: {fileID: 1306739996438720618}
   m_Layer: 0
   m_Name: RightHandTarget
   m_TagString: Untagged
@@ -221,13 +222,42 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 730114220}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.122744635, y: 0.122744635, z: -0.6963719, w: 0.69637185}
-  m_LocalPosition: {x: 0.034, y: -0.03, z: -0.19}
+  m_LocalRotation: {x: -0.0130210025, y: -0.020616004, z: -0.59116614, w: 0.80618113}
+  m_LocalPosition: {x: 0.02974, y: -0.02886, z: -0.20427}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 730114202}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1306739996438720618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 730114220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd68d8e201b4a994da96b6432e5cb4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandTarget
+  shape:
+    thumb:
+      bend: {x: 11, y: 0.02, z: -4.88}
+      spread: 16.89
+    thumbRoll: -35.41
+    index:
+      bend: {x: 40.64, y: 84.54, z: 47.24}
+      spread: -4.47
+    middle:
+      bend: {x: 55.99, y: 90.56, z: 50.01}
+      spread: -6.38
+    ring:
+      bend: {x: 80.31, y: 71.95, z: 29.72}
+      spread: 2.44
+    pinky:
+      bend: {x: 89.58, y: 47.57, z: 23.73}
+      spread: 0.4
 --- !u!1 &730114230
 GameObject:
   m_ObjectHideFlags: 0
@@ -237,6 +267,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 730114231}
+  - component: {fileID: 3965663391737903720}
   m_Layer: 0
   m_Name: LeftHandTarget
   m_TagString: Untagged
@@ -252,13 +283,42 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 730114230}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0.7071068, w: 0}
-  m_LocalPosition: {x: -0.06, y: 0.018, z: 0.12}
+  m_LocalRotation: {x: 0.24447802, y: -0.018654002, z: 0.9567081, w: 0.15681902}
+  m_LocalPosition: {x: -0.03804, y: 0.02993, z: 0.06644}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 730114202}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 180}
+--- !u!114 &3965663391737903720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 730114230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd68d8e201b4a994da96b6432e5cb4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandTarget
+  shape:
+    thumb:
+      bend: {x: -2.16, y: 11.8, z: 14.86}
+      spread: 13.32
+    thumbRoll: -2.82
+    index:
+      bend: {x: 3.82, y: 46.25, z: 25.42}
+      spread: -1.77
+    middle:
+      bend: {x: 23.35, y: 46.49, z: 25.64}
+      spread: -1.58
+    ring:
+      bend: {x: 47.45, y: 52.05, z: 28.3}
+      spread: -0.48
+    pinky:
+      bend: {x: 68.15, y: 48.18, z: 26.25}
+      spread: 0.99
 --- !u!1 &730114240
 GameObject:
   m_ObjectHideFlags: 0
@@ -641,18 +701,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1430106909696277839, guid: bcad08d7c9e0a12428be0980fa33a12c, type: 3}
-      propertyPath: leftHold
-      value: 
-      objectReference: {fileID: 11400000, guid: 503d847a206c66f4ca5caeb94a623bd2, type: 2}
-    - target: {fileID: 1430106909696277839, guid: bcad08d7c9e0a12428be0980fa33a12c, type: 3}
-      propertyPath: rightGrip
-      value: 
-      objectReference: {fileID: 11400000, guid: 7da574e70a94f744d906465e56969e7b, type: 2}
-    - target: {fileID: 1430106909696277839, guid: bcad08d7c9e0a12428be0980fa33a12c, type: 3}
-      propertyPath: leftReload
-      value: 
-      objectReference: {fileID: 11400000, guid: 8d51f6107f586f741886e97b14909ac9, type: 2}
     - target: {fileID: 7117983829997807274, guid: bcad08d7c9e0a12428be0980fa33a12c, type: 3}
       propertyPath: m_Name
       value: Arms

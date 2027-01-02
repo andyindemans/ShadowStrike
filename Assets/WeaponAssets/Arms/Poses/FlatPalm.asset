@@ -12,21 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af8e02268f9d454499bdeb3dfc7e2e9d, type: 3}
   m_Name: FlatPalm
   m_EditorClassIdentifier: Assembly-CSharp::HandPose
-  wristOffset: {x: 0, y: 0, z: 0}
-  wristEuler: {x: 0, y: 0, z: 0}
-  thumb:
-    bend: {x: -6, y: 2, z: 4}
-    spread: 14
-  thumbRoll: 0
-  index:
-    bend: {x: 2, y: 5, z: 4}
-    spread: 5
-  middle:
-    bend: {x: 1, y: 5, z: 4}
-    spread: 0
-  ring:
-    bend: {x: 2, y: 6, z: 4}
-    spread: -5
-  pinky:
-    bend: {x: 4, y: 7, z: 5}
-    spread: -10
+  shape:
+    thumb:
+      bend: {x: -6, y: 2, z: 4}
+      spread: 14
+    thumbRoll: 0
+    index:
+      bend: {x: 2, y: 5, z: 4}
+      spread: 5
+    middle:
+      bend: {x: 1, y: 5, z: 4}
+      spread: 0
+    ring:
+      bend: {x: 2, y: 6, z: 4}
+      spread: -5
+    pinky:
+      bend: {x: 4, y: 7, z: 5}
+      spread: -10

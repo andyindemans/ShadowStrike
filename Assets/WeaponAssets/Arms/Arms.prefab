@@ -70,8 +70,8 @@ MonoBehaviour:
     - {fileID: 3778103641050461178}
     mesh: {fileID: 5859940473619223497}
     target: {fileID: 0}
-    shoulderOffset: {x: 0.2, y: -0.25, z: -0.22}
-    elbowHint: {x: 0.6, y: -1, z: 0}
+    shoulderOffset: {x: 0.2, y: -0.25, z: -0.38}
+    elbowHint: {x: 1, y: -0.3, z: 0}
   left:
     upperArm: {fileID: 8695680548697202609}
     forearm: {fileID: 1446915459395534462}
@@ -98,9 +98,6 @@ MonoBehaviour:
     shoulderOffset: {x: -0.2, y: -0.25, z: -0.1}
     elbowHint: {x: -1, y: -0.3, z: 0}
   twistShare: 0.55
-  rightGrip: {fileID: 0}
-  leftHold: {fileID: 0}
-  leftReload: {fileID: 0}
   poseSpeed: 18
   triggerPull: {x: 3, y: 12, z: 10}
   triggerReleaseSpeed: 16

@@ -2,10 +2,10 @@ using System;
 using UnityEngine;
 
 // Solves both first-person arms onto the hand targets of the weapon they are nested in and poses the fingers.
-// The targets are animated by the weapon prefab's Animator; this is the only writer of the
-// arm bone transforms. Shoulders are anchored in camera space, so the elbows bend as the
+// The targets hold the wrist and the fingers and are animated by the weapon prefab's Animator; this is the only
+// writer of the arm bone transforms. Shoulders are anchored in camera space, so the elbows bend as the
 // weapon moves under recoil, ADS and sprint poses. While an ILeftHandDriver on the player (a tactical
-// throw, a vault) has weight, the left wrist blends from the weapon's target to that driver's.
+// throw, a vault) has weight, the left hand blends from the weapon's target to that driver's.
 [DefaultExecutionOrder(100)]
 public class FirstPersonArms : MonoBehaviour
 {
@@ -27,7 +27,7 @@ public class FirstPersonArms : MonoBehaviour
         public Transform hand;            // child of forearm, offset along its +z by the forearm length
         public Transform[] fingers;       // thumb, index, middle, ring, pinky; knuckle to tip
         public Renderer mesh;
-        public Transform target;          // wrist pose: +z toward the knuckles, +y back of the hand
+        public HandTarget target;
         public Vector3 shoulderOffset;    // in shoulderSpace
         public Vector3 elbowHint;         // direction in shoulderSpace the elbow bends toward
     }
@@ -37,14 +37,12 @@ public class FirstPersonArms : MonoBehaviour
     public Weapon weapon;
 
     //Config #=====================#
-    public Arm right = new Arm { shoulderOffset = new Vector3(0.2f, -0.25f, -0.22f), elbowHint = new Vector3(0.6f, -1f, 0f) };
+    public Arm right = new Arm { shoulderOffset = new Vector3(0.2f, -0.25f, -0.38f), elbowHint = new Vector3(1f, -0.3f, 0f) };
     public Arm left  = new Arm { shoulderOffset = new Vector3(-0.2f, -0.25f, -0.1f), elbowHint = new Vector3(-1f, -0.3f, 0f) };
     public Vector3 vaultElbowHint = new Vector3(1f, 0.6f, 0f);         // right elbow in a vault, clear of the legs passing under it
     [Range(0f, 1f)] public float twistShare = 0.55f;
-    public HandPose rightGrip;
-    public HandPose leftHold;
-    public HandPose leftReload;
-    public float poseSpeed = 18f;                                      // 1/s, how fast fingers change pose
+    public float maxWristBend = 33f;                                   // degrees between forearm and hand; beyond it the elbow gives way
+    public float poseSpeed = 18f;                                      // 1/s, how fast fingers change between a driver's poses
     public Vector3 triggerPull = new Vector3(3f, 12f, 10f);            // degrees added to the index finger on a shot
     public float triggerReleaseSpeed = 16f;
 
@@ -53,8 +51,8 @@ public class FirstPersonArms : MonoBehaviour
     private Parkour parkour;
     private Quaternion[] rightRest;
     private Quaternion[] leftRest;
-    private Pose rightWrist = Pose.identity;
-    private Pose leftWrist = Pose.identity;
+    private HandShape driverShape;
+    private bool driverActive;
     private float trigger;
 
     private void Awake()
@@ -83,7 +81,7 @@ public class FirstPersonArms : MonoBehaviour
     private void OnEnable()
     {
         trigger = 0f;
-        PoseHands(1f);
+        driverActive = false;
         if (weapon != null) weapon.OnFired += PullTrigger;
     }
 
@@ -95,9 +93,12 @@ public class FirstPersonArms : MonoBehaviour
     private void LateUpdate()
     {
         trigger *= Mathf.Exp(-triggerReleaseSpeed * Time.deltaTime);
-        PoseHands(1f - Mathf.Exp(-poseSpeed * Time.deltaTime));
 
-        if (right.target != null) Solve(right, WristPose(right.target, rightWrist), RightElbowHint(), 1f);
+        if (right.target != null)
+        {
+            PoseFingers(right, rightRest, right.target.shape, 1f, trigger);
+            Solve(right, WristOf(right.target.transform), RightElbowHint(), 1f);
+        }
         if (left.target != null) SolveLeft();
     }
 
@@ -108,17 +109,36 @@ public class FirstPersonArms : MonoBehaviour
 
     private void SolveLeft()
     {
-        Pose wrist = WristPose(left.target, leftWrist);
+        HandShape shape = left.target.shape;
+        Pose wrist = WristOf(left.target.transform);
+        ILeftHandDriver driver = ActiveLeftDriver();
+        if (driver != null)
+        {
+            float weight = driver.LeftHandWeight;
+            Transform target = driver.LeftHandTarget;
+            wrist.position = Vector3.Lerp(wrist.position, target.position, weight);
+            wrist.rotation = Quaternion.Slerp(wrist.rotation, target.rotation, weight);
+
+            if (driver.LeftHandPose != null)
+            {
+                float change = driverActive ? 1f - Mathf.Exp(-poseSpeed * Time.deltaTime) : 1f;
+                driverShape = HandShape.Lerp(driverShape, driver.LeftHandPose.shape, change);
+                shape = HandShape.Lerp(shape, driverShape, weight);
+            }
+        }
+        driverActive = driver != null;
+
+        PoseFingers(left, leftRest, shape, -1f, 0f);
+        Solve(left, wrist, left.elbowHint, -1f);
+    }
+
+    private ILeftHandDriver ActiveLeftDriver()
+    {
         for (int i = 0; i < leftDrivers.Length; i++)
         {
-            ILeftHandDriver driver = leftDrivers[i];
-            if (driver.LeftHandWeight <= 0f || driver.LeftHandTarget == null) continue;
-
-            Transform target = driver.LeftHandTarget;
-            wrist.position = Vector3.Lerp(wrist.position, target.position, driver.LeftHandWeight);
-            wrist.rotation = Quaternion.Slerp(wrist.rotation, target.rotation, driver.LeftHandWeight);
+            if (leftDrivers[i].LeftHandWeight > 0f && leftDrivers[i].LeftHandTarget != null) return leftDrivers[i];
         }
-        Solve(left, wrist, left.elbowHint, -1f);
+        return null;
     }
 
     private Vector3 RightElbowHint()
@@ -129,14 +149,15 @@ public class FirstPersonArms : MonoBehaviour
         return Vector3.Slerp(right.elbowHint.normalized, vaultElbowHint.normalized, lift);
     }
 
-    private static Pose WristPose(Transform target, in Pose offset)
+    private static Pose WristOf(Transform target)
     {
-        return new Pose(target.TransformPoint(offset.position), target.rotation * offset.rotation);
+        return new Pose(target.position, target.rotation);
     }
 
     private static void ResolveTarget(ref Arm arm, Transform targetRoot, string targetName)
     {
-        if (arm.target == null && targetRoot != null) arm.target = targetRoot.Find(targetName);
+        Transform found = arm.target == null && targetRoot != null ? targetRoot.Find(targetName) : null;
+        if (found != null) arm.target = found.GetComponent<HandTarget>();
         if (arm.target == null && arm.mesh != null) arm.mesh.enabled = false;
     }
 
@@ -149,46 +170,22 @@ public class FirstPersonArms : MonoBehaviour
         return rest;
     }
 
-    private void PoseHands(float blend)
+    private void PoseFingers(in Arm arm, Quaternion[] rest, in HandShape shape, float side, float pull)
     {
-        PoseHand(right, rightRest, rightGrip, 1f, trigger, blend);
-        BlendWrist(ref rightWrist, rightGrip, 1f, blend);
+        if (rest == null || rest.Length < HandShape.FingerCount * HandShape.JointCount) return;
 
-        HandPose hold = weapon != null && weapon.IsReloading && leftReload != null ? leftReload : leftHold;
-        HandPose fingers = hold;
-        for (int i = 0; i < leftDrivers.Length; i++)
+        for (int f = 0; f < HandShape.FingerCount; f++)
         {
-            if (leftDrivers[i].LeftHandWeight > 0f && leftDrivers[i].LeftHandPose != null) fingers = leftDrivers[i].LeftHandPose;
-        }
-        PoseHand(left, leftRest, fingers, -1f, 0f, blend);
-        BlendWrist(ref leftWrist, hold, -1f, blend);
-    }
-
-    private void PoseHand(in Arm arm, Quaternion[] rest, HandPose pose, float side, float pull, float blend)
-    {
-        if (pose == null || rest == null || rest.Length < HandPose.FingerCount * HandPose.JointCount) return;
-
-        for (int f = 0; f < HandPose.FingerCount; f++)
-        {
-            HandPose.Finger finger = pose.GetFinger(f);
+            HandShape.Finger finger = shape.GetFinger(f);
             Vector3 bend = f == IndexFinger ? finger.bend + triggerPull * pull : finger.bend;
-            for (int j = 0; j < HandPose.JointCount; j++)
+            for (int j = 0; j < HandShape.JointCount; j++)
             {
-                int i = f * HandPose.JointCount + j;
-                Quaternion target = Quaternion.Euler(bend[j], 0f, 0f);
-                if (j == 0) target = Quaternion.Euler(0f, -finger.spread * side, f == 0 ? pose.thumbRoll * side : 0f) * target;
-                arm.fingers[i].localRotation = Quaternion.Slerp(arm.fingers[i].localRotation, rest[i] * target, blend);
+                int i = f * HandShape.JointCount + j;
+                Quaternion turn = Quaternion.Euler(bend[j], 0f, 0f);
+                if (j == 0) turn = Quaternion.Euler(0f, -finger.spread * side, f == 0 ? shape.thumbRoll * side : 0f) * turn;
+                arm.fingers[i].localRotation = rest[i] * turn;
             }
         }
-    }
-
-    private static void BlendWrist(ref Pose current, HandPose pose, float side, float blend)
-    {
-        if (pose == null) return;
-        Vector3 offset = pose.wristOffset;
-        Vector3 euler = pose.wristEuler;
-        current.position = Vector3.Lerp(current.position, new Vector3(offset.x * side, offset.y, offset.z), blend);
-        current.rotation = Quaternion.Slerp(current.rotation, Quaternion.Euler(euler.x, euler.y * side, euler.z * side), blend);
     }
 
     //Arm #========================#
@@ -218,6 +215,18 @@ public class FirstPersonArms : MonoBehaviour
 
         //Both bones turn about the same hinge, so the sleeve does not wring at the elbow
         Vector3 hinge = Vector3.Cross(direction, bend) * side;
+
+        Vector3 forearm = (wrist.position - elbow).normalized;
+        Vector3 handForward = wrist.rotation * Vector3.forward;
+        float excess = Vector3.Angle(forearm, handForward) - maxWristBend;
+        if (excess > 0f)
+        {
+            Vector3 relaxed = Vector3.RotateTowards(forearm, handForward, excess * Mathf.Deg2Rad, 0f);
+            hinge = Quaternion.FromToRotation(forearm, relaxed) * hinge;
+            elbow = wrist.position - relaxed * forearmLength;
+            shoulder = elbow - (elbow - shoulder).normalized * upperLength;
+        }
+
         arm.upperArm.SetPositionAndRotation(shoulder, Quaternion.LookRotation(elbow - shoulder, hinge));
         arm.forearm.rotation = Quaternion.LookRotation(wrist.position - elbow, hinge);
         arm.hand.rotation = wrist.rotation;
